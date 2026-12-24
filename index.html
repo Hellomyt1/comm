@@ -1,0 +1,3967 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>MyTEnterprise — Multi-Tenant Neighborhood SaaS</title>
+<style>
+:root {
+  --bg: #f7f9f8; --card: #ffffff; --text: #0f1b16; --muted: #5c6b64;
+  --primary: #10764e; --primary-hover: #0b5a3a; --primary-soft: #e6f5ee;
+  --accent: #6d4aff; --accent-soft: #eeebff;
+  --danger: #c0392b; --danger-soft: #fdecec;
+  --warn: #9a5b00; --warn-soft: #fff4e0;
+  --success: #10764e;
+  --border: #e2e8e4; --radius: 14px;
+  --shadow-sm: 0 1px 2px rgba(15,27,22,0.04);
+  --shadow: 0 4px 14px rgba(15,27,22,0.06);
+  --shadow-lg: 0 20px 40px rgba(15,27,22,0.10);
+}
+[data-theme="dark"] {
+  --bg: #0b110e; --card: #141d19; --text: #eaf1ec; --muted: #8a9a92;
+  --primary: #34c08a; --primary-hover: #2aa777; --primary-soft: #123024;
+  --accent: #9b84ff; --accent-soft: #25204a;
+  --danger: #f06b66; --danger-soft: #3a1f1e;
+  --warn: #f0b65a; --warn-soft: #3a2d18;
+  --border: #232f2a;
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.3);
+  --shadow: 0 4px 14px rgba(0,0,0,0.3);
+  --shadow-lg: 0 20px 40px rgba(0,0,0,0.5);
+}
+* { box-sizing: border-box; margin: 0; padding: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif; }
+html, body { background: var(--bg); color: var(--text); line-height: 1.5; }
+body { min-height: 100vh; transition: background 0.2s, color 0.2s; padding-bottom: 0; }
+a { color: var(--primary); text-decoration: none; }
+a:hover { text-decoration: underline; }
+button { border: 1px solid transparent; border-radius: 10px; padding: 10px 16px;
+  font-size: 0.9rem; font-weight: 600; cursor: pointer;
+  background: var(--primary); color: #fff; transition: 0.15s ease; }
+button:hover { background: var(--primary-hover); }
+button:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+button.secondary { background: transparent; color: var(--text); border-color: var(--border); }
+button.secondary:hover { background: var(--primary-soft); }
+button.ghost { background: transparent; color: var(--text); border: none; padding: 8px 10px; }
+button.ghost:hover { background: var(--primary-soft); }
+button.danger { background: var(--danger-soft); color: var(--danger); border-color: transparent; }
+button.danger:hover { background: var(--danger); color: #fff; }
+button.accent { background: var(--accent); }
+button.accent:hover { background: #5a3be6; }
+button.sm { padding: 6px 10px; font-size: 0.8rem; border-radius: 8px; }
+button.lg { padding: 13px 22px; font-size: 1rem; }
+button.icon { padding: 7px 9px; background: transparent; color: var(--muted); border: 1px solid var(--border); }
+button.icon:hover { color: var(--text); background: var(--primary-soft); }
+input, select, textarea { width: 100%; padding: 10px 12px;
+  border: 1px solid var(--border); border-radius: 10px; font-size: 0.92rem;
+  background: var(--card); color: var(--text); transition: border 0.15s; }
+input:focus, select:focus, textarea:focus {
+  outline: none; border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-soft); }
+textarea { resize: vertical; min-height: 80px; font-family: inherit; }
+label { display: block; font-size: 0.82rem; font-weight: 600;
+  margin-bottom: 5px; color: var(--muted); }
+.field { margin-bottom: 14px; }
+.field-hint { font-size: 0.75rem; color: var(--muted); margin-top: 4px; }
+.card { background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 18px; margin-bottom: 16px;
+  box-shadow: var(--shadow-sm); }
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+.grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+.row-flex { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.hidden { display: none !important; }
+.muted { color: var(--muted); font-size: 0.88rem; }
+.pill { display: inline-block; padding: 3px 9px; border-radius: 999px;
+  font-size: 0.74rem; font-weight: 700; }
+.pill-approved { background: var(--primary-soft); color: var(--primary); }
+.pill-pending { background: var(--warn-soft); color: var(--warn); }
+.pill-leader { background: var(--accent-soft); color: var(--accent); }
+.pill-alert { background: var(--danger-soft); color: var(--danger); }
+.pill-notice { background: var(--primary-soft); color: var(--primary); }
+.pill-event { background: var(--warn-soft); color: var(--warn); }
+.pill-pinned { background: var(--text); color: var(--bg); }
+.pill-sos { background: var(--danger); color: #fff; animation: pulse 1.5s infinite; }
+.pill-lost { background: var(--warn-soft); color: var(--warn); }
+.pill-found { background: var(--primary-soft); color: var(--primary); }
+.pill-resolved { background: var(--muted); color: var(--bg); opacity: 0.8; }
+.pill-plan-free { background: #eef2f6; color: #475569; }
+.pill-plan-pro { background: var(--accent-soft); color: var(--accent); }
+.pill-plan-ent { background: #fff1d6; color: #9a5b00; }
+.pill-cash { background: #e0f2fe; color: #0369a1; }
+.pill-transfer { background: #fae8ff; color: #86198f; }
+[data-theme="dark"] .pill-cash { background: #0c4a6e; color: #bae6fd; }
+[data-theme="dark"] .pill-transfer { background: #4a044e; color: #f5d0fe; }
+[data-theme="dark"] .pill-plan-free { background: #1f2937; color: #cbd5e1; }
+[data-theme="dark"] .pill-plan-ent { background: #3a2d18; color: var(--warn); }
+@keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.6; } }
+
+.lp-nav { background: var(--card); border-bottom: 1px solid var(--border);
+  position: sticky; top: 0; z-index: 20; }
+.lp-nav-inner { max-width: 1200px; margin: 0 auto; padding: 14px 20px;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.lp-brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.1rem; }
+.lp-brand-badge { width: 34px; height: 34px; border-radius: 10px;
+  background: linear-gradient(135deg, var(--primary), var(--accent));
+  color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 0.95rem; }
+.lp-nav-links { display: flex; gap: 4px; align-items: center; }
+.lp-nav-links a { color: var(--muted); padding: 8px 12px; border-radius: 8px;
+  font-weight: 500; font-size: 0.92rem; text-decoration: none; }
+.lp-nav-links a:hover { color: var(--text); background: var(--primary-soft); }
+.lp-hero { max-width: 1200px; margin: 0 auto; padding: 70px 20px 50px;
+  text-align: center; position: relative; }
+.lp-hero::before { content: ""; position: absolute; top: 0; left: 50%;
+  transform: translateX(-50%); width: 800px; height: 500px;
+  background: radial-gradient(ellipse, var(--primary-soft) 0%, transparent 70%);
+  z-index: -1; opacity: 0.7; }
+[data-theme="dark"] .lp-hero::before { opacity: 0.4; }
+.lp-eyebrow { display: inline-block; padding: 6px 14px; border-radius: 999px;
+  background: var(--primary-soft); color: var(--primary); font-weight: 600;
+  font-size: 0.82rem; margin-bottom: 18px; }
+.lp-hero h1 { font-size: clamp(2rem, 5vw, 3.4rem); line-height: 1.1;
+  font-weight: 800; letter-spacing: -0.02em; margin-bottom: 16px; }
+.lp-hero h1 .grad { background: linear-gradient(135deg, var(--primary), var(--accent));
+  -webkit-background-clip: text; background-clip: text; color: transparent; }
+.lp-hero p { font-size: 1.15rem; color: var(--muted); max-width: 640px;
+  margin: 0 auto 28px; }
+.lp-hero-cta { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.lp-stats { max-width: 900px; margin: 40px auto 0; display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 20px; }
+.lp-stat { text-align: center; }
+.lp-stat-num { font-size: 2rem; font-weight: 800; color: var(--primary); }
+.lp-stat-lbl { color: var(--muted); font-size: 0.88rem; }
+.lp-section { max-width: 1200px; margin: 0 auto; padding: 60px 20px; }
+.lp-section-title { text-align: center; margin-bottom: 40px; }
+.lp-section-title h2 { font-size: 2rem; font-weight: 800; margin-bottom: 8px; }
+.lp-section-title p { color: var(--muted); font-size: 1.05rem; }
+.lp-features { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; }
+.lp-feature { background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 22px; transition: 0.2s; }
+.lp-feature:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+.lp-feature-icon { width: 44px; height: 44px; border-radius: 12px;
+  background: var(--primary-soft); color: var(--primary);
+  display: grid; place-items: center; font-size: 1.3rem; margin-bottom: 14px; }
+.lp-feature h3 { font-size: 1.05rem; margin-bottom: 6px; }
+.lp-feature p { color: var(--muted); font-size: 0.92rem; }
+.lp-how { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; }
+.lp-step { text-align: center; padding: 20px; }
+.lp-step-num { width: 44px; height: 44px; border-radius: 50%;
+  background: var(--accent); color: #fff; display: grid; place-items: center;
+  font-weight: 800; margin: 0 auto 12px; font-size: 1.1rem; }
+.lp-step h3 { margin-bottom: 6px; }
+.lp-step p { color: var(--muted); font-size: 0.92rem; }
+.lp-pricing { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; }
+.lp-price-card { background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 26px; position: relative; transition: 0.2s; }
+.lp-price-card:hover { box-shadow: var(--shadow); }
+.lp-price-card.featured { border-color: var(--accent); border-width: 2px;
+  box-shadow: 0 10px 30px rgba(109, 74, 255, 0.15); }
+.lp-price-badge { position: absolute; top: -12px; left: 50%;
+  transform: translateX(-50%); background: var(--accent); color: #fff;
+  padding: 4px 12px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; }
+.lp-price-name { font-size: 1rem; font-weight: 700; color: var(--muted); margin-bottom: 8px; }
+.lp-price-amt { font-size: 2.4rem; font-weight: 800; margin-bottom: 4px; }
+.lp-price-amt small { font-size: 0.9rem; color: var(--muted); font-weight: 500; }
+.lp-price-desc { color: var(--muted); font-size: 0.9rem; margin-bottom: 18px; }
+.lp-price-features { list-style: none; margin-bottom: 22px; }
+.lp-price-features li { padding: 6px 0; font-size: 0.92rem;
+  display: flex; gap: 8px; align-items: flex-start; }
+.lp-price-features li::before { content: "✓"; color: var(--primary); font-weight: 800; }
+.lp-price-card button { width: 100%; }
+.lp-testimonials { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; }
+.lp-testimonial { background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 22px; }
+.lp-testimonial p { font-style: italic; margin-bottom: 14px; }
+.lp-testimonial-author { display: flex; gap: 10px; align-items: center; }
+.lp-footer { background: var(--card); border-top: 1px solid var(--border);
+  padding: 30px 20px; text-align: center; color: var(--muted); font-size: 0.88rem; }
+
+.app-shell { min-height: 100vh; display: flex; flex-direction: column; }
+.app-header { background: var(--card); border-bottom: 1px solid var(--border);
+  position: sticky; top: 0; z-index: 15; box-shadow: var(--shadow-sm); }
+.app-header-inner { max-width: 1200px; margin: 0 auto; padding: 12px 20px;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.app-brand { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+.app-brand-badge { width: 36px; height: 36px; border-radius: 10px;
+  background: linear-gradient(135deg, var(--primary), var(--accent));
+  color: #fff; display: grid; place-items: center; font-weight: 800; }
+.app-brand h1 { font-size: 1rem; }
+.app-brand p { font-size: 0.75rem; color: var(--muted); }
+.app-header-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.tenant-chip { display: inline-flex; align-items: center; gap: 8px;
+  padding: 6px 12px; border-radius: 999px; background: var(--primary-soft);
+  color: var(--primary); font-weight: 700; font-size: 0.85rem; cursor: pointer; }
+.tenant-chip:hover { background: var(--primary); color: #fff; }
+.avatar { width: 32px; height: 32px; border-radius: 50%;
+  display: inline-grid; place-items: center; color: #fff;
+  font-weight: 700; font-size: 0.82rem; flex-shrink: 0;
+  overflow: hidden; background-size: cover; background-position: center; }
+.avatar.lg { width: 56px; height: 56px; font-size: 1.1rem; }
+.avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+.app-container { max-width: 1200px; margin: 0 auto; padding: 20px; flex: 1; width: 100%; }
+.auth-wrap { max-width: 460px; margin: 40px auto; }
+.auth-wrap h2 { font-size: 1.6rem; margin-bottom: 6px; }
+.auth-wrap .muted { margin-bottom: 20px; }
+.auth-switch { text-align: center; margin-top: 16px; font-size: 0.9rem; color: var(--muted); }
+.auth-switch button { background: none; color: var(--primary); padding: 0;
+  font-weight: 600; text-decoration: underline; }
+
+.dash-grid { display: grid; grid-template-columns: 240px 1fr; gap: 20px; }
+@media (max-width: 800px) { .dash-grid { grid-template-columns: 1fr; } }
+.dash-side { background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 14px; height: fit-content;
+  position: sticky; top: 76px; }
+.dash-side-item { display: flex; gap: 10px; align-items: center;
+  padding: 10px 12px; border-radius: 8px; cursor: pointer; font-weight: 500;
+  color: var(--muted); transition: 0.15s; font-size: 0.92rem; }
+.dash-side-item:hover { background: var(--primary-soft); color: var(--text); }
+.dash-side-item.active { background: var(--primary); color: #fff; }
+.dash-side-title { font-size: 0.75rem; font-weight: 700; color: var(--muted);
+  padding: 10px 12px 4px; text-transform: uppercase; letter-spacing: 0.05em; }
+.stat-card { background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 18px; }
+.stat-label { color: var(--muted); font-size: 0.82rem; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 6px; }
+.stat-value { font-size: 1.8rem; font-weight: 800; }
+
+.tabs { display: flex; gap: 6px; margin-bottom: 16px; overflow-x: auto;
+  padding-bottom: 4px; }
+.tab-btn { background: var(--card); color: var(--muted);
+  border: 1px solid var(--border); white-space: nowrap; position: relative; }
+.tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+.tab-badge { background: var(--danger); color: #fff; font-size: 0.7rem;
+  padding: 1px 6px; border-radius: 999px; margin-left: 4px; font-weight: 700; }
+.notice-item { border: 1px solid var(--border); border-radius: 10px;
+  padding: 12px; margin-bottom: 10px; background: var(--card); }
+.notice-item.pinned { border-color: var(--primary); background: var(--primary-soft); }
+.notice-item.sos { border-color: var(--danger); background: var(--danger-soft); }
+.notice-top { display: flex; justify-content: space-between; align-items: center;
+  gap: 8px; margin-bottom: 6px; flex-wrap: wrap; }
+.chat-box { max-height: 420px; overflow-y: auto; border: 1px solid var(--border);
+  border-radius: 10px; padding: 12px; background: var(--bg); margin-bottom: 12px;
+  display: flex; flex-direction: column; gap: 10px; }
+.msg-item { background: var(--card); border: 1px solid var(--border);
+  border-radius: 10px; padding: 10px 12px; }
+.msg-header { display: flex; justify-content: space-between; align-items: center;
+  gap: 8px; margin-bottom: 4px; font-size: 0.82rem; flex-wrap: wrap; }
+.author-link { font-weight: 700; color: var(--primary); cursor: pointer;
+  text-decoration: underline; text-underline-offset: 2px;
+  background: none; border: none; padding: 0; font-size: 0.84rem; }
+.member-card { border: 1px solid var(--border); border-radius: 10px;
+  padding: 12px; display: flex; flex-direction: column;
+  justify-content: space-between; gap: 8px; background: var(--card); }
+.member-card-top { display: flex; gap: 10px; align-items: flex-start; }
+.modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 19, 0.55);
+  display: none; align-items: center; justify-content: center;
+  padding: 16px; z-index: 30; backdrop-filter: blur(2px); }
+.modal-backdrop.open { display: flex; }
+.modal { background: var(--card); border-radius: var(--radius);
+  max-width: 500px; width: 100%; padding: 18px;
+  border: 1px solid var(--border); max-height: 90vh; overflow-y: auto; }
+.banner-pending { background: var(--warn-soft); border: 1px solid var(--warn);
+  color: var(--warn); border-radius: var(--radius);
+  padding: 14px 16px; margin-bottom: 16px; }
+.empty-state { text-align: center; padding: 24px 12px; color: var(--muted); }
+.empty-state .emoji { font-size: 2rem; margin-bottom: 6px; display: block; }
+#toastContainer { position: fixed; bottom: 20px; right: 20px; z-index: 50;
+  display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
+.toast { background: var(--card); border: 1px solid var(--border);
+  border-left: 4px solid var(--primary); border-radius: 8px;
+  padding: 10px 14px; min-width: 240px; max-width: 340px;
+  box-shadow: var(--shadow); pointer-events: auto;
+  animation: slideIn 0.25s ease; font-size: 0.88rem; }
+.toast.success { border-left-color: var(--primary); }
+.toast.error { border-left-color: var(--danger); }
+.toast.warn { border-left-color: var(--warn); }
+.toast.sos { border-left-color: var(--danger); background: var(--danger-soft); }
+@keyframes slideIn { from { transform: translateX(20px); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; } }
+.search-bar { position: relative; margin-bottom: 12px; }
+.search-bar input { padding-left: 34px; }
+.search-bar::before { content: "🔍"; position: absolute; left: 10px; top: 50%;
+  transform: translateY(-50%); font-size: 0.9rem; opacity: 0.6; }
+.reactions { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+.reaction-btn { background: var(--bg); border: 1px solid var(--border);
+  border-radius: 999px; padding: 3px 8px; font-size: 0.8rem; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 4px; transition: 0.15s; }
+.reaction-btn:hover { border-color: var(--primary); }
+.reaction-btn.mine { background: var(--primary-soft); border-color: var(--primary); }
+.reaction-btn .count { font-weight: 700; font-size: 0.75rem; color: var(--muted); }
+.reaction-picker { display: flex; gap: 4px; margin-top: 6px; }
+.reaction-picker button { padding: 4px 8px; font-size: 1rem; background: var(--bg);
+  border: 1px solid var(--border); border-radius: 6px; cursor: pointer; }
+.sos-btn { background: var(--danger); color: #fff; border: none;
+  padding: 8px 14px; border-radius: 999px; font-weight: 800;
+  animation: sosPulse 2s infinite; }
+@keyframes sosPulse {
+  0% { box-shadow: 0 0 0 0 rgba(185, 43, 39, 0.6); }
+  70% { box-shadow: 0 0 0 12px rgba(185, 43, 39, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(185, 43, 39, 0); }
+}
+.dm-list { display: flex; flex-direction: column; gap: 8px; }
+.dm-item { display: flex; gap: 10px; align-items: center; padding: 10px;
+  border: 1px solid var(--border); border-radius: 10px; cursor: pointer;
+  background: var(--card); transition: 0.15s; }
+.dm-item:hover { border-color: var(--primary); }
+.dm-item.unread { background: var(--primary-soft); border-color: var(--primary); }
+.dm-item-info { flex: 1; min-width: 0; }
+.dm-item-name { font-weight: 700; font-size: 0.92rem; }
+.dm-item-preview { color: var(--muted); font-size: 0.82rem;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dm-unread-badge { background: var(--danger); color: #fff;
+  font-size: 0.72rem; padding: 2px 7px; border-radius: 999px; font-weight: 700; }
+.poll-bar-wrap { background: var(--bg); border: 1px solid var(--border);
+  border-radius: 6px; height: 28px; overflow: hidden; position: relative;
+  cursor: pointer; margin-bottom: 8px; }
+.poll-bar { background: var(--primary); height: 100%; transition: width 0.4s; }
+.poll-bar-label { position: absolute; inset: 0; display: flex;
+  align-items: center; justify-content: space-between; padding: 0 10px;
+  font-size: 0.82rem; font-weight: 600; }
+.poll-option.mine .poll-bar-wrap { border-color: var(--primary); border-width: 2px; }
+.lf-item { border: 1px solid var(--border); border-radius: 10px;
+  padding: 12px; margin-bottom: 10px; background: var(--card); }
+.lf-item.resolved { opacity: 0.6; }
+.lf-top { display: flex; justify-content: space-between; align-items: center;
+  gap: 8px; margin-bottom: 6px; flex-wrap: wrap; }
+.pw-meter { height: 4px; background: var(--border); border-radius: 2px;
+  margin-top: 4px; overflow: hidden; }
+.pw-meter-bar { height: 100%; width: 0; transition: width 0.2s, background 0.2s; }
+.copy-box { display: flex; gap: 8px; align-items: center;
+  background: var(--bg); border: 1px dashed var(--border);
+  padding: 10px 12px; border-radius: 10px; font-family: monospace;
+  font-size: 0.9rem; word-break: break-all; }
+.divider { height: 1px; background: var(--border); margin: 16px 0; }
+.kv { display: flex; justify-content: space-between; padding: 8px 0;
+  border-bottom: 1px solid var(--border); font-size: 0.92rem; }
+.kv:last-child { border-bottom: none; }
+.kv span:first-child { color: var(--muted); }
+.kv span:last-child { font-weight: 600; }
+table.data { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+table.data th, table.data td { text-align: left; padding: 10px 8px;
+  border-bottom: 1px solid var(--border); }
+table.data th { color: var(--muted); font-size: 0.78rem; text-transform: uppercase;
+  letter-spacing: 0.05em; font-weight: 700; }
+.usage-bar { height: 8px; background: var(--border); border-radius: 4px;
+  overflow: hidden; margin-top: 6px; }
+.usage-fill { height: 100%; background: var(--primary); transition: width 0.4s; }
+.usage-fill.warn { background: var(--warn); }
+.usage-fill.danger { background: var(--danger); }
+
+/* Finance */
+.finance-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 16px; }
+.finance-tile { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; }
+.finance-tile .label { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700; margin-bottom: 4px; }
+.finance-tile .value { font-size: 1.5rem; font-weight: 800; }
+.finance-tile.income .value { color: var(--primary); }
+.finance-tile.expense .value { color: var(--danger); }
+.finance-tile.balance .value { color: var(--accent); }
+.finance-tile.outstanding .value { color: var(--warn); }
+.levy-card { border: 1px solid var(--border); border-radius: 10px; padding: 14px; margin-bottom: 10px; background: var(--card); }
+.levy-card.overdue { border-color: var(--danger); background: var(--danger-soft); }
+.levy-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+.levy-amount { font-size: 1.3rem; font-weight: 800; color: var(--primary); }
+.bar-chart { display: flex; align-items: flex-end; gap: 6px; height: 180px; padding: 10px 0; border-bottom: 1px solid var(--border); margin-bottom: 8px; }
+.bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 20px; }
+.bar-stack { width: 100%; display: flex; flex-direction: column-reverse; height: 100%; justify-content: flex-start; gap: 1px; }
+.bar-seg { width: 100%; transition: height 0.4s; min-height: 0; }
+.bar-seg.paid { background: var(--primary); }
+.bar-seg.unpaid { background: var(--danger-soft); border: 1px dashed var(--danger); }
+.bar-label { font-size: 0.7rem; color: var(--muted); font-weight: 600; }
+.bar-legend { display: flex; gap: 14px; justify-content: center; margin-top: 8px; font-size: 0.82rem; }
+.bar-legend-item { display: flex; gap: 6px; align-items: center; }
+.bar-legend-swatch { width: 12px; height: 12px; border-radius: 3px; }
+
+/* Calendar */
+.cal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 8px; }
+.cal-title { font-size: 1.2rem; font-weight: 800; }
+.cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.cal-dow { text-align: center; font-size: 0.75rem; font-weight: 700; color: var(--muted); padding: 6px 0; text-transform: uppercase; }
+.cal-day { background: var(--card); border: 1px solid var(--border); border-radius: 8px; min-height: 70px; padding: 6px; font-size: 0.82rem; cursor: pointer; position: relative; transition: 0.15s; }
+.cal-day:hover { border-color: var(--primary); }
+.cal-day.other { opacity: 0.35; cursor: default; }
+.cal-day.other:hover { border-color: var(--border); }
+.cal-day.today { border-color: var(--primary); border-width: 2px; background: var(--primary-soft); }
+.cal-day-num { font-weight: 700; margin-bottom: 4px; display: flex; justify-content: space-between; align-items: center; }
+.cal-reminder-icon { font-size: 0.8rem; cursor: pointer; }
+.cal-event { font-size: 0.7rem; padding: 2px 4px; border-radius: 4px; margin-bottom: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
+.cal-event.event { background: var(--warn-soft); color: var(--warn); }
+.cal-event.levy { background: var(--accent-soft); color: var(--accent); }
+.cal-event.sos { background: var(--danger-soft); color: var(--danger); }
+.cal-event.reminder { background: #fef3c7; color: #92400e; }
+[data-theme="dark"] .cal-event.reminder { background: #422006; color: #fde68a; }
+.cal-event:hover { opacity: 0.8; }
+@media (max-width: 600px) {
+  .cal-day { min-height: 50px; padding: 3px; font-size: 0.72rem; }
+  .cal-event { font-size: 0.62rem; padding: 1px 2px; }
+}
+
+/* Bottom nav */
+.bottom-nav { display: none; position: fixed; bottom: 0; left: 0; right: 0;
+  background: var(--card); border-top: 1px solid var(--border);
+  z-index: 25; padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+  box-shadow: 0 -4px 12px rgba(0,0,0,0.06); }
+.bottom-nav-inner { display: flex; justify-content: space-around; align-items: center; max-width: 500px; margin: 0 auto; }
+.bn-item { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px;
+  padding: 6px 4px; border-radius: 8px; cursor: pointer; color: var(--muted);
+  font-size: 0.68rem; font-weight: 600; transition: 0.15s; background: none; border: none; position: relative; }
+.bn-item:hover { color: var(--text); }
+.bn-item.active { color: var(--primary); background: var(--primary-soft); }
+.bn-icon { font-size: 1.3rem; line-height: 1; }
+.bn-badge { position: absolute; top: 2px; right: 20%; background: var(--danger); color: #fff;
+  font-size: 0.6rem; padding: 1px 5px; border-radius: 999px; font-weight: 700; }
+@media (max-width: 768px) {
+  .bottom-nav { display: block; }
+  body.has-bottom-nav { padding-bottom: 72px; }
+  .tabs { display: none; }
+  .app-header-inner { padding: 10px 14px; }
+  .tenant-chip { font-size: 0.78rem; padding: 4px 10px; }
+  .app-container { padding: 14px; }
+  .lp-nav-links a:not(button) { display: none; }
+}
+
+/* Profile pic */
+.pic-upload { display: flex; flex-direction: column; align-items: center; gap: 10px; margin-bottom: 14px; }
+.pic-preview { width: 90px; height: 90px; border-radius: 50%; background: var(--primary-soft);
+  display: grid; place-items: center; color: var(--primary); font-weight: 800; font-size: 1.6rem;
+  overflow: hidden; border: 3px solid var(--border); background-size: cover; background-position: center; }
+.pic-preview img { width: 100%; height: 100%; object-fit: cover; }
+.pic-actions { display: flex; gap: 6px; }
+
+/* Full-screen outstanding dues overlay */
+.outstanding-overlay { position: fixed; inset: 0; background: rgba(10, 20, 15, 0.85);
+  display: none; align-items: center; justify-content: center; padding: 20px;
+  z-index: 100; backdrop-filter: blur(6px); animation: fadeIn 0.3s ease; }
+.outstanding-overlay.open { display: flex; }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+.outstanding-card { background: var(--card); border-radius: 20px;
+  max-width: 480px; width: 100%; padding: 32px 28px;
+  border: 2px solid var(--warn); text-align: center;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+  animation: popIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1); }
+@keyframes popIn { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.outstanding-icon { font-size: 4rem; margin-bottom: 12px; animation: bounce 1.5s infinite; }
+@keyframes bounce { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+.outstanding-card h2 { font-size: 1.5rem; margin-bottom: 8px; color: var(--warn); }
+.outstanding-card .amount { font-size: 2.5rem; font-weight: 800; color: var(--danger);
+  margin: 14px 0; letter-spacing: -0.02em; }
+.outstanding-card .msg { color: var(--muted); margin-bottom: 22px; font-size: 0.95rem; }
+.outstanding-actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+.outstanding-actions button { flex: 1; min-width: 140px; padding: 13px 18px; font-size: 0.95rem; }
+.btn-proceed { background: var(--primary); color: #fff; }
+.btn-proceed:hover { background: var(--primary-hover); }
+.btn-skip { background: transparent; color: var(--muted); border: 1px solid var(--border); }
+.btn-skip:hover { background: var(--bg); color: var(--text); }
+.snooze-hint { margin-top: 14px; font-size: 0.78rem; color: var(--muted); }
+</style>
+</head>
+<body>
+
+<!-- ============ LANDING PAGE ============ -->
+<div id="landingView">
+  <nav class="lp-nav">
+    <div class="lp-nav-inner">
+      <div class="lp-brand">
+        <div class="lp-brand-badge">MT</div>
+        <span>MyTEnterprise</span>
+      </div>
+      <div class="lp-nav-links">
+        <a href="#features">Features</a>
+        <a href="#how">How it works</a>
+        <a href="#pricing">Pricing</a>
+        <button type="button" class="ghost sm" id="lpThemeToggle">🌙</button>
+        <button type="button" class="secondary sm" onclick="Router.go('signin')">Sign in</button>
+        <button type="button" class="sm" onclick="Router.go('signup')">Start free</button>
+      </div>
+    </div>
+  </nav>
+
+  <section class="lp-hero">
+    <span class="lp-eyebrow">✨ Multi-tenant neighborhood SaaS</span>
+    <h1>The operating system for <span class="grad">modern communities</span></h1>
+    <p>Launch a branded neighborhood app in minutes. Isolated tenants, levies &amp; finance, discussion rooms, polls, SOS alerts, events calendar — all on one platform.</p>
+    <div class="lp-hero-cta">
+      <button type="button" class="lg" onclick="Router.go('signup')">Create your community →</button>
+      <button type="button" class="lg secondary" onclick="Router.go('join')">Join with invite code</button>
+    </div>
+    <div class="lp-stats">
+      <div class="lp-stat"><div class="lp-stat-num" id="lpStatTenants">0</div><div class="lp-stat-lbl">Communities</div></div>
+      <div class="lp-stat"><div class="lp-stat-num" id="lpStatMembers">0</div><div class="lp-stat-lbl">Neighbors</div></div>
+      <div class="lp-stat"><div class="lp-stat-num" id="lpStatMsgs">0</div><div class="lp-stat-lbl">Messages sent</div></div>
+      <div class="lp-stat"><div class="lp-stat-num">99.9%</div><div class="lp-stat-lbl">Uptime SLA</div></div>
+    </div>
+  </section>
+
+  <section class="lp-section" id="features">
+    <div class="lp-section-title">
+      <h2>Everything a neighborhood needs</h2>
+      <p>One platform. Infinite communities. Built for privacy and scale.</p>
+    </div>
+    <div class="lp-features">
+      <div class="lp-feature"><div class="lp-feature-icon">🏘️</div><h3>Multi-tenant isolation</h3><p>Every community gets its own private data space. No cross-tenant leakage, ever.</p></div>
+      <div class="lp-feature"><div class="lp-feature-icon">💰</div><h3>Levy &amp; Finance tracking</h3><p>Create monthly, yearly or one-time levies. Log expenses. Publish transparent reports.</p></div>
+      <div class="lp-feature"><div class="lp-feature-icon">💬</div><h3>Discussion Room &amp; DMs</h3><p>Public neighborhood discussion room plus private direct messages between neighbors.</p></div>
+      <div class="lp-feature"><div class="lp-feature-icon">📅</div><h3>Events calendar + reminders</h3><p>See all events, levy due dates, alerts, and set personal reminders on any date.</p></div>
+      <div class="lp-feature"><div class="lp-feature-icon">🚨</div><h3>SOS emergency</h3><p>One-tap emergency broadcast with audible alert to all neighbors and leaders.</p></div>
+      <div class="lp-feature"><div class="lp-feature-icon">📊</div><h3>Polls &amp; votes</h3><p>Run community polls with live results. Close when a decision is reached.</p></div>
+      <div class="lp-feature"><div class="lp-feature-icon">🔔</div><h3>Smart reminders</h3><p>Full-screen payment nudges for members with outstanding dues. Skip or pay now.</p></div>
+      <div class="lp-feature"><div class="lp-feature-icon">📱</div><h3>Mobile-first design</h3><p>Bottom navigation, responsive layouts and touch-friendly controls everywhere.</p></div>
+    </div>
+  </section>
+
+  <section class="lp-section" id="how" style="background: var(--card); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); max-width: none; padding-left: 0; padding-right: 0;">
+    <div style="max-width: 1200px; margin: 0 auto; padding: 0 20px;">
+      <div class="lp-section-title">
+        <h2>Up and running in 3 steps</h2>
+        <p>No engineering team required.</p>
+      </div>
+      <div class="lp-how">
+        <div class="lp-step"><div class="lp-step-num">1</div><h3>Create your community</h3><p>Pick a name, set a theme, and get your own private tenant in seconds.</p></div>
+        <div class="lp-step"><div class="lp-step-num">2</div><h3>Invite neighbors</h3><p>Share your unique invite code. Approve members as they sign up.</p></div>
+        <div class="lp-step"><div class="lp-step-num">3</div><h3>Run your block</h3><p>Chat, collect levies, publish finance reports, and keep everyone connected.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="lp-section" id="pricing">
+    <div class="lp-section-title">
+      <h2>Simple, transparent pricing</h2>
+      <p>Start free. Upgrade when you're ready.</p>
+    </div>
+    <div class="lp-pricing">
+      <div class="lp-price-card">
+        <div class="lp-price-name">Free</div>
+        <div class="lp-price-amt">₦0<small>/mo</small></div>
+        <div class="lp-price-desc">For small blocks getting started.</div>
+        <ul class="lp-price-features">
+          <li>Up to 25 members</li>
+          <li>500 messages / month</li>
+          <li>Levy &amp; expense tracking</li>
+          <li>Discussion room &amp; DMs</li>
+          <li>Events calendar</li>
+        </ul>
+        <button type="button" class="secondary" onclick="Router.go('signup')">Get started</button>
+      </div>
+      <div class="lp-price-card featured">
+        <div class="lp-price-badge">MOST POPULAR</div>
+        <div class="lp-price-name">Pro</div>
+        <div class="lp-price-amt">₦1,000<small>/mo</small></div>
+        <div class="lp-price-desc">For active neighborhoods.</div>
+        <ul class="lp-price-features">
+          <li>Up to 250 members</li>
+          <li>Unlimited messages</li>
+          <li>Smart payment reminders</li>
+          <li>Custom branding &amp; logo</li>
+          <li>Advanced SOS &amp; audit log</li>
+          <li>Priority support</li>
+        </ul>
+        <button type="button" onclick="Router.go('signup')">Start 14-day trial</button>
+      </div>
+      <div class="lp-price-card">
+        <div class="lp-price-name">Enterprise</div>
+        <div class="lp-price-amt">₦5,000<small>/mo</small></div>
+        <div class="lp-price-desc">For HOAs, estates &amp; campuses.</div>
+        <ul class="lp-price-features">
+          <li>Unlimited members</li>
+          <li>Unlimited messages</li>
+          <li>Multiple leaders &amp; roles</li>
+          <li>Custom domain / subdomain</li>
+          <li>SSO &amp; API access</li>
+          <li>Dedicated account manager</li>
+        </ul>
+        <button type="button" class="secondary" onclick="Router.go('signup')">Contact sales</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="lp-section">
+    <div class="lp-section-title">
+      <h2>Loved by community leaders</h2>
+      <p>Real feedback from real neighborhoods.</p>
+    </div>
+    <div class="lp-testimonials">
+      <div class="lp-testimonial">
+        <p>"The levy tracker alone saved us 10 hours a month. Members see exactly where every naira goes now."</p>
+        <div class="lp-testimonial-author">
+          <div class="avatar" style="background:#10764e">TA</div>
+          <div><strong>Tunde A.</strong><div class="muted" style="font-size:0.8rem;">Oakridge Estate</div></div>
+        </div>
+      </div>
+      <div class="lp-testimonial">
+        <p>"The SOS feature literally helped us respond to a medical emergency in under 3 minutes. Worth every naira."</p>
+        <div class="lp-testimonial-author">
+          <div class="avatar" style="background:#6d4aff">PR</div>
+          <div><strong>Priya R.</strong><div class="muted" style="font-size:0.8rem;">Maple Grove HOA</div></div>
+        </div>
+      </div>
+      <div class="lp-testimonial">
+        <p>"Smart reminders cleared 80% of outstanding dues in one week. The calendar keeps everyone in sync."</p>
+        <div class="lp-testimonial-author">
+          <div class="avatar" style="background:#c0392b">MK</div>
+          <div><strong>Marcus K.</strong><div class="muted" style="font-size:0.8rem;">Property manager</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="lp-footer">
+    <div>© 2026 MyTEnterprise, Inc. · Multi-tenant Neighborhood SaaS · Built with care for communities everywhere.</div>
+  </footer>
+</div>
+
+<!-- ============ AUTH VIEW ============ -->
+<div id="authView" class="hidden">
+  <nav class="lp-nav">
+    <div class="lp-nav-inner">
+      <div class="lp-brand" style="cursor:pointer" onclick="Router.go('landing')">
+        <div class="lp-brand-badge">MT</div>
+        <span>MyTEnterprise</span>
+      </div>
+      <div class="lp-nav-links">
+        <button type="button" class="ghost sm" id="authThemeToggle">🌙</button>
+        <button type="button" class="secondary sm" onclick="Router.go('landing')">← Back</button>
+      </div>
+    </div>
+  </nav>
+  <div class="app-container">
+    <div class="auth-wrap">
+      <div id="authSignup">
+        <h2>Create your community</h2>
+        <p class="muted">Start a new neighborhood on MyTEnterprise. You'll be the founding leader.</p>
+        <div class="card">
+          <form id="signupForm">
+            <div class="field">
+              <label>Community name *</label>
+              <input id="suTenantName" required maxlength="60" placeholder="e.g., Oakridge Estate" />
+            </div>
+            <div class="field">
+              <label>Community slug *</label>
+              <input id="suTenantSlug" required maxlength="30" pattern="[a-z0-9\-]+" placeholder="e.g., oakridge-estate" />
+              <div class="field-hint">Lowercase letters, numbers, and dashes only.</div>
+            </div>
+            <div class="field">
+              <label>Your full name *</label>
+              <input id="suName" required minlength="2" maxlength="60" placeholder="e.g., Amaka Obi" />
+            </div>
+            <div class="field">
+              <label>Your email *</label>
+              <input id="suEmail" type="email" required placeholder="you@example.com" />
+            </div>
+            <div class="field">
+              <label>Password *</label>
+              <input id="suPassword" type="password" required minlength="6" placeholder="At least 6 characters" />
+              <div class="pw-meter"><div class="pw-meter-bar" id="pwMeter"></div></div>
+            </div>
+            <div class="grid-2">
+              <div class="field">
+                <label>Street / Unit *</label>
+                <input id="suStreet" required placeholder="e.g., 14 Palm Ave" />
+              </div>
+              <div class="field">
+                <label>Phone</label>
+                <input id="suPhone" placeholder="+234 800 000 0000" />
+              </div>
+            </div>
+            <div class="field">
+              <label>Plan</label>
+              <select id="suPlan">
+                <option value="free">Free — ₦0/mo (up to 25 members)</option>
+                <option value="pro">Pro — ₦1,000/mo (up to 250 members)</option>
+                <option value="enterprise">Enterprise — ₦5,000/mo (unlimited)</option>
+              </select>
+            </div>
+            <button type="submit" class="lg" style="width:100%">Create community</button>
+          </form>
+        </div>
+        <div class="auth-switch">Already have an account? <button type="button" onclick="Router.go('signin')">Sign in</button></div>
+      </div>
+
+      <div id="authSignin" class="hidden">
+        <h2>Welcome back</h2>
+        <p class="muted">Sign in to access your community.</p>
+        <div class="card">
+          <form id="loginForm">
+            <div class="field">
+              <label>Email</label>
+              <input id="liEmail" type="email" required placeholder="you@example.com" />
+            </div>
+            <div class="field">
+              <label>Password</label>
+              <input id="liPassword" type="password" required placeholder="Your password" />
+            </div>
+            <button type="submit" class="lg" style="width:100%">Sign in</button>
+          </form>
+          <div class="divider"></div>
+          <div class="muted" style="font-size:0.82rem; margin-bottom:8px;">Demo accounts (auto-seeded):</div>
+          <div class="row-flex">
+            <button type="button" class="secondary sm" id="demoSuperAdmin">Super Admin</button>
+            <button type="button" class="secondary sm" id="demoLeader">Leader</button>
+            <button type="button" class="secondary sm" id="demoMember">Neighbor</button>
+          </div>
+        </div>
+        <div class="auth-switch">New here? <button type="button" onclick="Router.go('signup')">Create a community</button></div>
+      </div>
+
+      <div id="authJoin" class="hidden">
+        <h2>Join a community</h2>
+        <p class="muted">Enter the invite code shared by your community leader.</p>
+        <div class="card">
+          <form id="joinForm">
+            <div class="field">
+              <label>Invite code *</label>
+              <input id="jCode" required maxlength="20" placeholder="e.g., OAK-4F9A2" style="text-transform:uppercase; font-family:monospace; letter-spacing:0.1em;" />
+            </div>
+            <div class="field">
+              <label>Your full name *</label>
+              <input id="jName" required minlength="2" maxlength="60" />
+            </div>
+            <div class="field">
+              <label>Email *</label>
+              <input id="jEmail" type="email" required />
+            </div>
+            <div class="field">
+              <label>Password *</label>
+              <input id="jPassword" type="password" required minlength="6" />
+            </div>
+            <div class="grid-2">
+              <div class="field">
+                <label>Street / Unit *</label>
+                <input id="jStreet" required />
+              </div>
+              <div class="field">
+                <label>Phone</label>
+                <input id="jPhone" />
+              </div>
+            </div>
+            <button type="submit" class="lg" style="width:100%">Request to join</button>
+          </form>
+        </div>
+        <div class="auth-switch">Have an account? <button type="button" onclick="Router.go('signin')">Sign in</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ TENANT PICKER ============ -->
+<div id="pickerView" class="hidden">
+  <nav class="lp-nav">
+    <div class="lp-nav-inner">
+      <div class="lp-brand"><div class="lp-brand-badge">MT</div><span>MyTEnterprise</span></div>
+      <div class="lp-nav-links">
+        <button type="button" class="ghost sm" id="pickerThemeToggle">🌙</button>
+        <button type="button" class="secondary sm" onclick="Auth.logout(); Router.go('landing')">Sign out</button>
+      </div>
+    </div>
+  </nav>
+  <div class="app-container">
+    <div style="max-width:700px; margin: 40px auto;">
+      <h2 style="font-size:1.6rem; margin-bottom:6px;">Choose a community</h2>
+      <p class="muted" style="margin-bottom:20px;">You belong to multiple communities. Pick one to enter.</p>
+      <div id="pickerList" class="grid-2"></div>
+      <div style="margin-top:24px; text-align:center;">
+        <button type="button" class="secondary" onclick="Router.go('signup')">+ Create a new community</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ APP SHELL ============ -->
+<div id="appShell" class="app-shell hidden">
+  <header class="app-header">
+    <div class="app-header-inner">
+      <div class="app-brand" onclick="Router.go('landing')">
+        <div class="app-brand-badge">MT</div>
+        <div>
+          <h1 id="appBrandName">MyTEnterprise</h1>
+          <p id="appBrandSub">Neighborhood app</p>
+        </div>
+      </div>
+      <div class="app-header-right" id="appHeaderRight"></div>
+    </div>
+  </header>
+
+  <div class="app-container">
+    <div id="pendingBanner" class="banner-pending hidden">
+      <strong>Membership Pending Approval</strong>
+      <p style="margin-top:4px; font-size:0.9rem;">Your request has been sent to the community leaders. You can read public updates below while you wait.</p>
+    </div>
+
+    <div id="memberApp" class="hidden">
+      <div class="tabs" id="mainTabs">
+        <button class="tab-btn active" data-tab="info">📣 Info</button>
+        <button class="tab-btn" data-tab="chat">💬 Discussion</button>
+        <button class="tab-btn" data-tab="dms">✉️ DMs <span id="dmBadge" class="tab-badge hidden">0</span></button>
+        <button class="tab-btn" data-tab="calendar">📅 Calendar</button>
+        <button class="tab-btn" data-tab="finance">💰 Finance <span id="financeBadge" class="tab-badge hidden">!</span></button>
+        <button class="tab-btn" data-tab="neighbors">👥 Neighbors</button>
+        <button class="tab-btn" data-tab="polls">📊 Polls</button>
+        <button class="tab-btn" data-tab="lostfound">🔎 Lost &amp; Found</button>
+        <button class="tab-btn hidden" id="leaderTabBtn" data-tab="leader">🛡️ Leader <span id="pendingCountBadge" class="pill pill-pending">0</span></button>
+        <button class="tab-btn hidden" id="settingsTabBtn" data-tab="settings">⚙️ Settings</button>
+        <button class="tab-btn hidden" id="billingTabBtn" data-tab="billing">💳 Billing</button>
+      </div>
+
+      <!-- INFO -->
+      <section id="tab-info" class="tab-panel">
+        <div id="leaderPostNoticeCard" class="card hidden">
+          <h2>Post Community Information</h2>
+          <form id="noticeForm">
+            <div class="grid-2">
+              <div class="field"><label>Headline *</label><input id="noticeTitle" required maxlength="100" /></div>
+              <div class="field"><label>Category</label>
+                <select id="noticeCategory">
+                  <option value="Notice">Notice</option>
+                  <option value="Alert">Alert</option>
+                  <option value="Event">Event</option>
+                </select>
+              </div>
+            </div>
+            <div class="field"><label>Details *</label><textarea id="noticeBody" required maxlength="500"></textarea></div>
+            <div class="grid-2">
+              <div class="field"><label>Event date (optional)</label><input id="noticeEventDate" type="date" /></div>
+              <label class="row-flex" style="cursor:pointer; align-self:flex-end; padding-bottom:14px;">
+                <input type="checkbox" id="noticePinned" style="width:auto;" />
+                <span>Pin announcement</span>
+              </label>
+            </div>
+            <div class="row-flex" style="justify-content: flex-end;">
+              <button type="submit">Publish Update</button>
+            </div>
+          </form>
+        </div>
+        <div class="card">
+          <h2>Community Updates</h2>
+          <div id="noticesList"></div>
+        </div>
+      </section>
+
+      <!-- DISCUSSION ROOM (renamed from Chat) -->
+      <section id="tab-chat" class="tab-panel hidden">
+        <div class="card">
+          <div class="row-flex" style="justify-content: space-between; margin-bottom: 10px;">
+            <div>
+              <h2 style="margin-bottom:2px;">Neighborhood Discussion Room</h2>
+              <p class="muted">Tap 👍 ❤️ 😂 🙏 to react. Click any name to view profile.</p>
+            </div>
+            <span id="spamCounter" class="muted"></span>
+          </div>
+          <div id="chatBox" class="chat-box" aria-live="polite"></div>
+          <form id="chatForm" class="row-flex">
+            <input id="chatInput" maxlength="500" placeholder="Share something with the neighborhood..." required style="flex:1; min-width:200px;" />
+            <button type="submit">Send</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- DMs -->
+      <section id="tab-dms" class="tab-panel hidden">
+        <div class="card">
+          <h2>Direct Messages</h2>
+          <p class="muted" style="margin-bottom:12px;">Private conversations with neighbors.</p>
+          <div id="dmListView">
+            <div id="dmList" class="dm-list"></div>
+          </div>
+          <div id="dmConversationView" class="hidden">
+            <div class="row-flex" style="justify-content: space-between; margin-bottom: 10px;">
+              <button type="button" class="secondary sm" id="dmBackBtn">← Back</button>
+              <strong id="dmPartnerName"></strong>
+            </div>
+            <div id="dmChatBox" class="chat-box" style="min-height:260px;"></div>
+            <form id="dmForm" class="row-flex">
+              <input id="dmInput" maxlength="500" placeholder="Type a private message..." required style="flex:1; min-width:200px;" />
+              <button type="submit">Send</button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- CALENDAR -->
+      <section id="tab-calendar" class="tab-panel hidden">
+        <div class="card">
+          <div class="cal-header">
+            <button type="button" class="icon sm" id="calPrev">←</button>
+            <div class="cal-title" id="calTitle">December 2026</div>
+            <div class="row-flex">
+              <button type="button" class="secondary sm" id="calToday">Today</button>
+              <button type="button" class="icon sm" id="calNext">→</button>
+            </div>
+          </div>
+          <p class="muted" style="margin-bottom:10px; font-size:0.82rem;">💡 Click any date to set a personal reminder for that day.</p>
+          <div class="cal-grid" id="calGrid"></div>
+          <div style="margin-top:14px; display:flex; gap:14px; flex-wrap:wrap; font-size:0.82rem; color:var(--muted);">
+            <span><span style="display:inline-block;width:10px;height:10px;background:var(--warn-soft);border:1px solid var(--warn);border-radius:2px;"></span> Event</span>
+            <span><span style="display:inline-block;width:10px;height:10px;background:var(--accent-soft);border:1px solid var(--accent);border-radius:2px;"></span> Levy due</span>
+            <span><span style="display:inline-block;width:10px;height:10px;background:var(--danger-soft);border:1px solid var(--danger);border-radius:2px;"></span> SOS</span>
+            <span><span style="display:inline-block;width:10px;height:10px;background:#fef3c7;border:1px solid #f59e0b;border-radius:2px;"></span> My reminder</span>
+          </div>
+        </div>
+        <div class="card">
+          <h2>My Reminders</h2>
+          <div id="myRemindersList"></div>
+        </div>
+      </section>
+
+      <!-- FINANCE -->
+      <section id="tab-finance" class="tab-panel hidden">
+        <div id="leaderFinanceCard" class="card hidden">
+          <h2>Leader Finance Tools</h2>
+          <p class="muted" style="margin-bottom:10px;">Create levies, record payments, log expenses, and remind members.</p>
+          <div class="row-flex">
+            <button type="button" class="sm" id="openCreateLevyBtn">+ Create Levy</button>
+            <button type="button" class="sm secondary" id="openRecordPaymentBtn">+ Record Payment</button>
+            <button type="button" class="sm secondary" id="openLogExpenseBtn">+ Log Expense</button>
+            <button type="button" class="sm accent" id="sendReminderBtn">🔔 Remind Outstanding</button>
+          </div>
+        </div>
+
+        <!-- Active Levies moved UP -->
+        <div class="card">
+          <h2>Active Levies</h2>
+          <div id="leviesList"></div>
+        </div>
+
+        <div class="card">
+          <div class="row-flex" style="justify-content:space-between; margin-bottom:10px;">
+            <h2 style="margin-bottom:0;">My Dues — 12 Month View</h2>
+            <select id="yearSelector" style="width:auto;"></select>
+          </div>
+          <div id="personalYearChart"></div>
+        </div>
+
+        <div class="card">
+          <h2>Public Finance Report</h2>
+          <p class="muted" style="margin-bottom:10px;">Transparent view of community income and expenses.</p>
+          <div class="row-flex" style="margin-bottom:10px;">
+            <button type="button" class="secondary sm fin-report-btn active" data-fin="all">All</button>
+            <button type="button" class="secondary sm fin-report-btn" data-fin="income">Income</button>
+            <button type="button" class="secondary sm fin-report-btn" data-fin="expense">Expenses</button>
+          </div>
+          <div id="financeReport"></div>
+        </div>
+
+        <!-- Summary tiles moved DOWN to bottom -->
+        <div class="card">
+          <h2>Community Financial Summary</h2>
+          <div class="finance-summary" id="financeSummary"></div>
+        </div>
+      </section>
+
+      <!-- NEIGHBORS -->
+      <section id="tab-neighbors" class="tab-panel hidden">
+        <div class="card">
+          <h2>Approved Neighbors</h2>
+          <div class="search-bar"><input id="neighborSearch" placeholder="Search by name, street, or bio..." /></div>
+          <div class="row-flex" style="margin-bottom:12px;">
+            <button type="button" class="secondary sm filter-btn active" data-filter="all">All</button>
+            <button type="button" class="secondary sm filter-btn" data-filter="leader">Leaders</button>
+            <button type="button" class="secondary sm filter-btn" data-filter="member">Members</button>
+          </div>
+          <div id="neighborsGrid" class="grid-2"></div>
+        </div>
+      </section>
+
+      <!-- POLLS -->
+      <section id="tab-polls" class="tab-panel hidden">
+        <div id="leaderCreatePollCard" class="card hidden">
+          <h2>Create Community Poll</h2>
+          <form id="pollForm">
+            <div class="field"><label>Question *</label><input id="pollQuestion" required maxlength="140" /></div>
+            <div class="field"><label>Options (2–5) *</label>
+              <input class="poll-option-input" maxlength="60" required placeholder="Option 1" style="margin-bottom:6px;" />
+              <input class="poll-option-input" maxlength="60" required placeholder="Option 2" style="margin-bottom:6px;" />
+              <input class="poll-option-input" maxlength="60" placeholder="Option 3 (optional)" style="margin-bottom:6px;" />
+              <input class="poll-option-input" maxlength="60" placeholder="Option 4 (optional)" style="margin-bottom:6px;" />
+              <input class="poll-option-input" maxlength="60" placeholder="Option 5 (optional)" />
+            </div>
+            <button type="submit">Publish Poll</button>
+          </form>
+        </div>
+        <div class="card">
+          <h2>Community Polls</h2>
+          <div id="pollsList"></div>
+        </div>
+      </section>
+
+      <!-- LOST & FOUND -->
+      <section id="tab-lostfound" class="tab-panel hidden">
+        <div class="card">
+          <h2>Post Lost or Found Item</h2>
+          <form id="lfForm">
+            <div class="grid-2">
+              <div class="field"><label>Type *</label>
+                <select id="lfType" required>
+                  <option value="lost">I lost something</option>
+                  <option value="found">I found something</option>
+                </select>
+              </div>
+              <div class="field"><label>Item *</label><input id="lfTitle" required maxlength="80" /></div>
+              <div class="field"><label>Location</label><input id="lfLocation" maxlength="80" /></div>
+              <div class="field"><label>Contact *</label><input id="lfContact" required maxlength="100" /></div>
+            </div>
+            <div class="field"><label>Description</label><textarea id="lfDesc" maxlength="300"></textarea></div>
+            <button type="submit">Post to Board</button>
+          </form>
+        </div>
+        <div class="card">
+          <div class="row-flex" style="justify-content: space-between; margin-bottom: 10px;">
+            <h2 style="margin-bottom:0;">Community Board</h2>
+            <div class="row-flex">
+              <button type="button" class="secondary sm lf-filter active" data-lf="all">All</button>
+              <button type="button" class="secondary sm lf-filter" data-lf="lost">Lost</button>
+              <button type="button" class="secondary sm lf-filter" data-lf="found">Found</button>
+              <button type="button" class="secondary sm lf-filter" data-lf="open">Open</button>
+            </div>
+          </div>
+          <div id="lfList"></div>
+        </div>
+      </section>
+
+      <!-- LEADER -->
+      <section id="tab-leader" class="tab-panel hidden">
+        <div class="card">
+          <h2>Pending Member Requests</h2>
+          <div id="pendingRequestsList"></div>
+        </div>
+        <div class="card">
+          <h2>SOS Emergency Log</h2>
+          <div id="sosLogList"></div>
+        </div>
+        <div class="card">
+          <h2>Removed Messages Log</h2>
+          <div id="spamLogList"></div>
+        </div>
+      </section>
+
+      <!-- SETTINGS -->
+      <section id="tab-settings" class="tab-panel hidden">
+        <div class="card">
+          <h2>Community Settings</h2>
+          <form id="tenantSettingsForm">
+            <div class="grid-2">
+              <div class="field"><label>Community name</label><input id="tsName" required maxlength="60" /></div>
+              <div class="field"><label>Slug (readonly)</label><input id="tsSlug" readonly style="background:var(--bg);" /></div>
+            </div>
+            <div class="field"><label>Description</label><textarea id="tsDesc" maxlength="240"></textarea></div>
+            <div class="grid-2">
+              <div class="field"><label>Default theme</label>
+                <select id="tsTheme">
+                  <option value="light">Light</option>
+                  <option value="dark">Dark</option>
+                </select>
+              </div>
+              <div class="field"><label>Primary accent (hex)</label><input id="tsAccent" maxlength="7" placeholder="#10764e" /></div>
+            </div>
+            <button type="submit">Save settings</button>
+          </form>
+        </div>
+        <div class="card">
+          <h2>Invite Neighbors</h2>
+          <p class="muted" style="margin-bottom:10px;">Share this code with neighbors.</p>
+          <div class="copy-box">
+            <span id="inviteCodeDisplay" style="flex:1;"></span>
+            <button type="button" class="sm secondary" id="regenInviteBtn">Regenerate</button>
+            <button type="button" class="sm" id="copyInviteBtn">Copy</button>
+          </div>
+        </div>
+        <div class="card">
+          <h2>Danger Zone</h2>
+          <div class="row-flex">
+            <button type="button" class="danger sm" id="resetTenantBtn">Reset community data</button>
+            <button type="button" class="danger sm" id="deleteTenantBtn">Delete community</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- BILLING -->
+      <section id="tab-billing" class="tab-panel hidden">
+        <div class="card">
+          <h2>Current Plan</h2>
+          <div id="currentPlanCard"></div>
+        </div>
+        <div class="card">
+          <h2>Usage this month</h2>
+          <div id="usageCard"></div>
+        </div>
+        <div class="card">
+          <h2>Change plan</h2>
+          <div id="planPickerCard" class="grid-3"></div>
+        </div>
+        <div class="card">
+          <h2>Billing history</h2>
+          <div id="billingHistory"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- SUPER ADMIN -->
+    <div id="superAdminApp" class="hidden">
+      <div class="dash-grid">
+        <aside class="dash-side">
+          <div class="dash-side-title">Platform</div>
+          <div class="dash-side-item active" data-sa="overview">📊 Overview</div>
+          <div class="dash-side-item" data-sa="tenants">🏘️ Communities</div>
+          <div class="dash-side-item" data-sa="users">👥 All Users</div>
+          <div class="dash-side-item" data-sa="billing">💳 Billing</div>
+          <div class="dash-side-title">System</div>
+          <div class="dash-side-item" data-sa="audit">📜 Audit Log</div>
+        </aside>
+        <main>
+          <div id="saOverview" class="sa-panel">
+            <h2 style="margin-bottom:14px;">Platform Overview</h2>
+            <div class="grid-3" style="margin-bottom:20px;">
+              <div class="stat-card"><div class="stat-label">Communities</div><div class="stat-value" id="saStatTenants">0</div></div>
+              <div class="stat-card"><div class="stat-label">Total Users</div><div class="stat-value" id="saStatUsers">0</div></div>
+              <div class="stat-card"><div class="stat-label">MRR</div><div class="stat-value" id="saStatMrr">₦0</div></div>
+              <div class="stat-card"><div class="stat-label">Messages (30d)</div><div class="stat-value" id="saStatMsgs">0</div></div>
+              <div class="stat-card"><div class="stat-label">Active (Pro/Ent)</div><div class="stat-value" id="saStatPaid">0</div></div>
+              <div class="stat-card"><div class="stat-label">Pending Approvals</div><div class="stat-value" id="saStatPending">0</div></div>
+            </div>
+            <div class="card">
+              <h2>Plan distribution</h2>
+              <div id="saPlanDist"></div>
+            </div>
+          </div>
+          <div id="saTenants" class="sa-panel hidden">
+            <h2 style="margin-bottom:14px;">All Communities</h2>
+            <div class="card">
+              <table class="data" id="saTenantsTable">
+                <thead><tr><th>Name</th><th>Slug</th><th>Plan</th><th>Members</th><th>Owner</th><th>Created</th><th></th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+          <div id="saUsers" class="sa-panel hidden">
+            <h2 style="margin-bottom:14px;">All Users</h2>
+            <div class="card">
+              <table class="data" id="saUsersTable">
+                <thead><tr><th>Name</th><th>Email</th><th>Community</th><th>Role</th><th>Status</th><th></th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+          <div id="saBilling" class="sa-panel hidden">
+            <h2 style="margin-bottom:14px;">Platform Billing</h2>
+            <div class="card">
+              <h3 style="margin-bottom:10px;">Revenue by plan</h3>
+              <div id="saRevenueByPlan"></div>
+            </div>
+            <div class="card">
+              <h3 style="margin-bottom:10px;">Recent invoices</h3>
+              <div id="saInvoices"></div>
+            </div>
+          </div>
+          <div id="saAudit" class="sa-panel hidden">
+            <h2 style="margin-bottom:14px;">Audit Log</h2>
+            <div class="card">
+              <div id="saAuditList"></div>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+  </div>
+
+  <!-- MOBILE BOTTOM NAV -->
+  <nav class="bottom-nav" id="bottomNav">
+    <div class="bottom-nav-inner" id="bottomNavInner"></div>
+  </nav>
+</div>
+
+<!-- Profile Modal -->
+<div id="profileModal" class="modal-backdrop" role="dialog" aria-modal="true">
+  <div class="modal">
+    <div class="row-flex" style="justify-content: space-between; margin-bottom: 12px;">
+      <h2 id="modalTitle" style="margin-bottom:0;">Neighbor Profile</h2>
+      <button type="button" class="icon sm" id="closeModalBtn">✕</button>
+    </div>
+    <div id="profileModalBody"></div>
+  </div>
+</div>
+
+<!-- Generic Form Modal -->
+<div id="formModal" class="modal-backdrop" role="dialog" aria-modal="true">
+  <div class="modal">
+    <div class="row-flex" style="justify-content: space-between; margin-bottom: 12px;">
+      <h2 id="formModalTitle" style="margin-bottom:0;">Form</h2>
+      <button type="button" class="icon sm" id="closeFormModalBtn">✕</button>
+    </div>
+    <div id="formModalBody"></div>
+  </div>
+</div>
+
+<!-- Confirm Modal -->
+<div id="confirmModal" class="modal-backdrop" role="dialog" aria-modal="true">
+  <div class="modal">
+    <h2 id="confirmTitle" style="margin-bottom:8px;">Are you sure?</h2>
+    <p id="confirmMessage" class="muted" style="margin-bottom:16px;"></p>
+    <div class="row-flex" style="justify-content: flex-end;">
+      <button type="button" class="secondary" id="confirmCancel">Cancel</button>
+      <button type="button" class="danger" id="confirmOk">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<!-- Full-screen outstanding dues overlay -->
+<div id="outstandingOverlay" class="outstanding-overlay">
+  <div class="outstanding-card">
+    <div class="outstanding-icon">💰</div>
+    <h2>Outstanding Dues Reminder</h2>
+    <p class="msg">You have pending levy payments for your community. Kindly settle them at your earliest convenience to keep our neighborhood running smoothly.</p>
+    <div class="amount" id="outstandingAmount">₦0</div>
+    <div class="outstanding-actions">
+      <button type="button" class="btn-skip" id="outstandingSkip">⏭️ Skip (1 hour)</button>
+      <button type="button" class="btn-proceed" id="outstandingProceed">💳 Proceed to Payment</button>
+    </div>
+    <div class="snooze-hint">Skipping will hide this reminder for the next hour. Leaders will record your payment once received.</div>
+  </div>
+</div>
+
+<div id="toastContainer" aria-live="polite"></div>
+
+<script>
+/* =========================================================
+   MyTEnterprise — Multi-Tenant Neighborhood SaaS
+   ========================================================= */
+const STORAGE_KEY = "mytenterprise_saas_v3";
+const THEME_KEY = "mytenterprise_theme";
+const REACTIONS = ["👍", "❤️", "😂", "🙏"];
+const CURRENCY = "₦";
+const PLANS = {
+  free:       { name: "Free",       price: 0,    members: 25,   msgs: 500 },
+  pro:        { name: "Pro",        price: 1000, members: 250,  msgs: Infinity },
+  enterprise: { name: "Enterprise", price: 5000, members: Infinity, msgs: Infinity }
+};
+const EXPENSE_CATEGORIES = ["Maintenance", "Security", "Cleaning", "Utilities", "Events", "Supplies", "Other"];
+
+function buildDefaultData() {
+  const now = new Date().toISOString();
+  const oakId = "t_oakridge";
+  const mapleId = "t_maple";
+  const thisYear = new Date().getFullYear();
+  const thisMonth = new Date().getMonth();
+  return {
+    superAdmin: { email: "admin@mytenterprise.local", passwordHash: "", name: "Platform Admin" },
+    auditLog: [{ id: "a_1", at: now, actor: "system", action: "platform_initialized", meta: "MyTEnterprise SaaS booted" }],
+    tenants: [
+      {
+        id: oakId, slug: "oakridge-estate", name: "Oakridge Estate",
+        description: "A quiet family-friendly estate with tree-lined streets.",
+        ownerId: "u_tunde", plan: "pro", status: "active",
+        inviteCode: "OAK-4F9A2", createdAt: "2026-10-01T09:00:00Z",
+        settings: { theme: "light", accent: "#10764e" },
+        billing: {
+          currentPeriodStart: new Date(Date.now() - 86400_000 * 10).toISOString(),
+          currentPeriodEnd: new Date(Date.now() + 86400_000 * 20).toISOString(),
+          history: [
+            { id: "inv_1", date: "2026-11-01", amount: 1000, plan: "pro", status: "paid" },
+            { id: "inv_2", date: "2026-12-01", amount: 1000, plan: "pro", status: "paid" }
+          ]
+        },
+        usage: { messagesThisMonth: 142 }
+      },
+      {
+        id: mapleId, slug: "maple-grove", name: "Maple Grove HOA",
+        description: "Historic HOA serving 180 homes since 1978.",
+        ownerId: "u_priya", plan: "enterprise", status: "active",
+        inviteCode: "MAP-7E2B1", createdAt: "2026-08-15T12:00:00Z",
+        settings: { theme: "light", accent: "#6d4aff" },
+        billing: {
+          currentPeriodStart: new Date(Date.now() - 86400_000 * 5).toISOString(),
+          currentPeriodEnd: new Date(Date.now() + 86400_000 * 25).toISOString(),
+          history: [{ id: "inv_3", date: "2026-12-01", amount: 5000, plan: "enterprise", status: "paid" }]
+        },
+        usage: { messagesThisMonth: 891 }
+      }
+    ],
+    users: [
+      { id: "u_tunde", tenantId: oakId, name: "Tunde Adeyemi", email: "tunde@ourblock.local",
+        passwordHash: "", street: "4 Oakridge Crescent", phone: "+234 802 111 2233",
+        bio: "Neighborhood coordinator & street lighting lead.", avatar: "",
+        role: "leader", status: "approved", joinedAt: "2026-10-01T09:00:00Z",
+        lastOutstandingReminderAt: 0 },
+      { id: "u_chioma", tenantId: oakId, name: "Chioma Nwosu", email: "chioma@ourblock.local",
+        passwordHash: "", street: "19 Cedar Lane", phone: "+234 803 444 5566",
+        bio: "Teacher, dog walker, and weekend gardener.", avatar: "",
+        role: "member", status: "approved", joinedAt: "2026-11-12T14:30:00Z",
+        lastOutstandingReminderAt: 0 },
+      { id: "u_ibrahim", tenantId: oakId, name: "Ibrahim Musa", email: "ibrahim@ourblock.local",
+        passwordHash: "", street: "22 Birch Road", phone: "+234 805 777 8899",
+        bio: "Engineer, carpool organizer.", avatar: "",
+        role: "member", status: "approved", joinedAt: "2026-11-20T10:00:00Z",
+        lastOutstandingReminderAt: 0 },
+      { id: "u_david", tenantId: oakId, name: "David Bello", email: "david.bello@ourblock.local",
+        passwordHash: "", street: "8 Maple Close", phone: "",
+        bio: "Moved into Maple Close last week.", avatar: "",
+        role: "member", status: "pending", joinedAt: "2026-12-15T11:00:00Z",
+        lastOutstandingReminderAt: 0 },
+      { id: "u_priya", tenantId: mapleId, name: "Priya Raman", email: "priya@maple.local",
+        passwordHash: "", street: "88 Maple Ave", phone: "+1 555 0100",
+        bio: "HOA president. 20-year resident.", avatar: "",
+        role: "leader", status: "approved", joinedAt: "2026-08-15T12:00:00Z",
+        lastOutstandingReminderAt: 0 },
+      { id: "u_jin", tenantId: mapleId, name: "Jin Park", email: "jin@maple.local",
+        passwordHash: "", street: "42 Maple Ave", phone: "",
+        bio: "Software engineer, new this year.", avatar: "",
+        role: "member", status: "approved", joinedAt: "2026-09-02T08:00:00Z",
+        lastOutstandingReminderAt: 0 }
+    ],
+    notices: {
+      [oakId]: [
+        { id: "n_1", title: "Gate Security Check Tonight (10 PM)", category: "Alert",
+          body: "Main entrance visitors will be logged after 10 PM. Please share gate codes only with expected guests.",
+          authorId: "u_tunde", createdAt: new Date(Date.now() - 3600_000).toISOString(), pinned: true, sos: false, eventDate: "" },
+        { id: "n_2", title: "Saturday Morning Clean-Up", category: "Event",
+          body: "Drainage clearing along Oakridge Crescent starts at 8:00 AM. Gloves and bin bags provided.",
+          authorId: "u_tunde", createdAt: new Date(Date.now() - 86400_000).toISOString(), pinned: false, sos: false,
+          eventDate: new Date(thisYear, thisMonth, 27, 8, 0).toISOString().slice(0,10) },
+        { id: "n_3", title: "End of Year Block Party", category: "Event",
+          body: "Join us for food, music and neighbors! Bring a dish to share.",
+          authorId: "u_tunde", createdAt: new Date(Date.now() - 86400_000 * 3).toISOString(), pinned: false, sos: false,
+          eventDate: new Date(thisYear, 11, 28, 17, 0).toISOString().slice(0,10) }
+      ],
+      [mapleId]: [
+        { id: "n_m1", title: "Annual HOA Meeting — Jan 12", category: "Event",
+          body: "Join us in the clubhouse at 6 PM to vote on the 2027 budget.",
+          authorId: "u_priya", createdAt: new Date(Date.now() - 86400_000 * 2).toISOString(), pinned: true, sos: false,
+          eventDate: new Date(thisYear + 1, 0, 12, 18, 0).toISOString().slice(0,10) }
+      ]
+    },
+    messages: {
+      [oakId]: [
+        { id: "m_1", authorId: "u_chioma", text: "Morning everyone! Does anyone have a spare Phillips screwdriver I can borrow for 10 minutes?",
+          createdAt: new Date(Date.now() - 7200_000).toISOString(), reactions: {} },
+        { id: "m_2", authorId: "u_tunde", text: "I have one at #4 Oakridge Crescent if you're nearby, Chioma.",
+          createdAt: new Date(Date.now() - 7000_000).toISOString(), reactions: { "👍": ["u_chioma"], "🙏": ["u_chioma"] } }
+      ],
+      [mapleId]: [
+        { id: "m_m1", authorId: "u_jin", text: "Welcome to all the new neighbors who moved in this month!",
+          createdAt: new Date(Date.now() - 86400_000).toISOString(), reactions: { "❤️": ["u_priya"] } }
+      ]
+    },
+    spamLog: { [oakId]: [], [mapleId]: [] },
+    sosLog: { [oakId]: [], [mapleId]: [] },
+    dms: {
+      [oakId]: [
+        { id: "dm_1", participants: ["u_chioma", "u_tunde"],
+          messages: [
+            { id: "dmm_1", fromId: "u_chioma", text: "Hi Tunde, is the gate code changing this week?",
+              createdAt: new Date(Date.now() - 3600_000).toISOString(), read: true },
+            { id: "dmm_2", fromId: "u_tunde", text: "Yes, new code will be shared on Monday.",
+              createdAt: new Date(Date.now() - 3500_000).toISOString(), read: true }
+          ] }
+      ],
+      [mapleId]: []
+    },
+    polls: {
+      [oakId]: [
+        { id: "p_1", question: "Should we repaint the community gate this month?",
+          options: [
+            { text: "Yes, dark green", voters: ["u_chioma"] },
+            { text: "Yes, navy blue", voters: [] },
+            { text: "Not this month", voters: ["u_tunde"] }
+          ],
+          createdBy: "u_tunde", createdAt: new Date(Date.now() - 172800_000).toISOString(), closed: false }
+      ],
+      [mapleId]: []
+    },
+    lostFound: {
+      [oakId]: [
+        { id: "lf_1", type: "lost", title: "Brown leather wallet",
+          description: "Contains ID and cards. Lost near the playground.",
+          location: "Near Oakridge playground", contact: "Call Chioma 803-444-5566",
+          authorId: "u_chioma", createdAt: new Date(Date.now() - 86400_000).toISOString(), status: "open" }
+      ],
+      [mapleId]: []
+    },
+    levies: {
+      [oakId]: [
+        { id: "lv_1", title: "Monthly Security Levy", type: "monthly", amount: 5000,
+          dueDay: 5, createdAt: new Date(Date.now() - 86400_000 * 90).toISOString(), createdBy: "u_tunde", active: true },
+        { id: "lv_2", title: "Annual Estate Maintenance", type: "yearly", amount: 25000,
+          dueDate: new Date(thisYear, 0, 31).toISOString().slice(0,10),
+          createdAt: new Date(Date.now() - 86400_000 * 300).toISOString(), createdBy: "u_tunde", active: true },
+        { id: "lv_3", title: "Generator Repair Fund", type: "one-time", amount: 15000,
+          dueDate: new Date(thisYear, thisMonth, 20).toISOString().slice(0,10),
+          createdAt: new Date(Date.now() - 86400_000 * 14).toISOString(), createdBy: "u_tunde", active: true }
+      ],
+      [mapleId]: [
+        { id: "lv_m1", title: "Monthly HOA Dues", type: "monthly", amount: 3000,
+          dueDay: 1, createdAt: new Date(Date.now() - 86400_000 * 180).toISOString(), createdBy: "u_priya", active: true }
+      ]
+    },
+    payments: {
+      [oakId]: [
+        { id: "pay_1", levyId: "lv_1", userId: "u_chioma", amount: 5000, method: "transfer",
+          periodKey: `${thisYear}-${String(thisMonth + 1).padStart(2,'0')}`,
+          paidAt: new Date(Date.now() - 86400_000 * 3).toISOString(), recordedBy: "u_tunde" },
+        { id: "pay_2", levyId: "lv_1", userId: "u_tunde", amount: 5000, method: "cash",
+          periodKey: `${thisYear}-${String(thisMonth + 1).padStart(2,'0')}`,
+          paidAt: new Date(Date.now() - 86400_000 * 5).toISOString(), recordedBy: "u_tunde" },
+        { id: "pay_3", levyId: "lv_2", userId: "u_chioma", amount: 25000, method: "transfer",
+          periodKey: `${thisYear}`,
+          paidAt: new Date(thisYear, 0, 15).toISOString(), recordedBy: "u_tunde" },
+        { id: "pay_4", levyId: "lv_2", userId: "u_tunde", amount: 25000, method: "transfer",
+          periodKey: `${thisYear}`,
+          paidAt: new Date(thisYear, 0, 10).toISOString(), recordedBy: "u_tunde" }
+      ],
+      [mapleId]: []
+    },
+    expenses: {
+      [oakId]: [
+        { id: "ex_1", title: "Gate motor repair", category: "Maintenance", amount: 45000,
+          note: "Replaced capacitor and lubricated rails.", receiptNote: "Invoice #4421 from TechFix",
+          date: new Date(Date.now() - 86400_000 * 7).toISOString().slice(0,10), loggedBy: "u_tunde" },
+        { id: "ex_2", title: "December security bonus", category: "Security", amount: 30000,
+          note: "Holiday bonus for 2 guards.", receiptNote: "Cash disbursement voucher",
+          date: new Date(Date.now() - 86400_000 * 2).toISOString().slice(0,10), loggedBy: "u_tunde" }
+      ],
+      [mapleId]: []
+    },
+    reminders: { [oakId]: [], [mapleId]: [] },
+    seen: {}
+  };
+}
+
+const State = {
+  data: null,
+  currentUserId: null,
+  currentTenantId: null,
+  activeTab: "info",
+  saPanel: "overview",
+  neighborFilter: "all",
+  neighborSearch: "",
+  lfFilter: "all",
+  finReportFilter: "all",
+  activeDmId: null,
+  calYear: new Date().getFullYear(),
+  calMonth: new Date().getMonth(),
+  personalYear: new Date().getFullYear(),
+  load() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return this.reset();
+      const parsed = JSON.parse(raw);
+      this.data = { ...buildDefaultData(), ...parsed };
+      for (const t of this.data.tenants) {
+        if (!this.data.notices[t.id]) this.data.notices[t.id] = [];
+        if (!this.data.messages[t.id]) this.data.messages[t.id] = [];
+        if (!this.data.spamLog[t.id]) this.data.spamLog[t.id] = [];
+        if (!this.data.sosLog[t.id]) this.data.sosLog[t.id] = [];
+        if (!this.data.dms[t.id]) this.data.dms[t.id] = [];
+        if (!this.data.polls[t.id]) this.data.polls[t.id] = [];
+        if (!this.data.lostFound[t.id]) this.data.lostFound[t.id] = [];
+        if (!this.data.levies[t.id]) this.data.levies[t.id] = [];
+        if (!this.data.payments[t.id]) this.data.payments[t.id] = [];
+        if (!this.data.expenses[t.id]) this.data.expenses[t.id] = [];
+        if (!this.data.reminders[t.id]) this.data.reminders[t.id] = [];
+        if (!t.billing) t.billing = { history: [] };
+        if (!t.usage) t.usage = { messagesThisMonth: 0 };
+      }
+      this.data.users.forEach(u => {
+        if (u.avatar === undefined) u.avatar = "";
+        if (u.lastOutstandingReminderAt === undefined) u.lastOutstandingReminderAt = 0;
+      });
+      for (const tid of Object.keys(this.data.notices)) {
+        this.data.notices[tid].forEach(n => { if (n.eventDate === undefined) n.eventDate = ""; });
+      }
+      this.currentUserId = parsed.currentUserId || null;
+      this.currentTenantId = parsed.currentTenantId || null;
+    } catch { this.reset(); }
+  },
+  reset() {
+    this.data = buildDefaultData();
+    this.currentUserId = null;
+    this.currentTenantId = null;
+    this.save();
+  },
+  save() {
+    const toSave = { ...this.data, currentUserId: this.currentUserId, currentTenantId: this.currentTenantId };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave));
+  },
+  currentUser() { return this.data.users.find(u => u.id === this.currentUserId) || null; },
+  userById(id) { return this.data.users.find(u => u.id === id); },
+  currentTenant() { return this.data.tenants.find(t => t.id === this.currentTenantId) || null; },
+  tenantById(id) { return this.data.tenants.find(t => t.id === id); },
+  tenantUsers(tenantId) { return this.data.users.filter(u => u.tenantId === tenantId); },
+  audit(action, meta = {}) {
+    const actor = this.currentUser()?.email || this.data.superAdmin.email;
+    this.data.auditLog.unshift({
+      id: "a_" + Date.now(), at: new Date().toISOString(),
+      actor, action, meta, tenantId: this.currentTenantId
+    });
+    if (this.data.auditLog.length > 200) this.data.auditLog.length = 200;
+  }
+};
+
+const Utils = {
+  escape(str = "") {
+    return String(str).replaceAll("&","&amp;").replaceAll("<","&lt;")
+      .replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#39;");
+  },
+  async hashPassword(pw) {
+    const buf = new TextEncoder().encode(pw + "__mytenterprise_salt_v1__");
+    const hash = await crypto.subtle.digest("SHA-256", buf);
+    return Array.from(new Uint8Array(hash)).map(b => b.toString(16).padStart(2,"0")).join("");
+  },
+  relativeTime(iso) {
+    const d = new Date(iso);
+    const diff = (Date.now() - d.getTime()) / 1000;
+    if (diff < 60) return "just now";
+    if (diff < 3600) return Math.floor(diff / 60) + "m ago";
+    if (diff < 86400) return Math.floor(diff / 3600) + "h ago";
+    if (diff < 86400 * 7) return Math.floor(diff / 86400) + "d ago";
+    return d.toLocaleDateString();
+  },
+  avatarColor(name) {
+    let h = 0;
+    for (let i = 0; i < name.length; i++) h = name.charCodeAt(i) + ((h << 5) - h);
+    return `hsl(${Math.abs(h) % 360}, 55%, 45%)`;
+  },
+  initials(name) {
+    return name.split(/\s+/).filter(Boolean).slice(0,2).map(w => w[0].toUpperCase()).join("");
+  },
+  uid(prefix = "id") { return prefix + "_" + Date.now() + "_" + Math.random().toString(36).slice(2,7); },
+  genInviteCode() {
+    const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    let code = "";
+    for (let i = 0; i < 3; i++) code += chars[Math.floor(Math.random() * chars.length)];
+    code += "-";
+    for (let i = 0; i < 5; i++) code += chars[Math.floor(Math.random() * chars.length)];
+    return code;
+  },
+  slugify(s) { return s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 30); },
+  formatMoney(n) {
+    const num = Number(n) || 0;
+    return num.toLocaleString(undefined, { maximumFractionDigits: 2 });
+  },
+  // Mask phone: show first 4 chars + •••• + last 3 chars
+  maskPhone(phone) {
+    if (!phone) return "Not shared";
+    const p = String(phone).trim();
+    if (p.length <= 6) return p;
+    // Keep first 4 and last 3, mask the rest
+    const visible = p.slice(0, 4) + " •••• " + p.slice(-3);
+    return visible;
+  },
+  avatarHtml(user, size = 32, extraClass = "") {
+    if (!user) return `<div class="avatar ${extraClass}" style="width:${size}px;height:${size}px;background:#888;">?</div>`;
+    const cls = size >= 50 ? "lg" : "";
+    if (user.avatar) {
+      return `<div class="avatar ${cls} ${extraClass}" style="width:${size}px;height:${size}px;"><img src="${user.avatar}" alt="${Utils.escape(user.name)}"></div>`;
+    }
+    return `<div class="avatar ${cls} ${extraClass}" style="width:${size}px;height:${size}px;background:${Utils.avatarColor(user.name)}">${Utils.initials(user.name)}</div>`;
+  }
+};
+
+const UI = {
+  toast(message, type = "success", duration = 3200) {
+    const c = document.getElementById("toastContainer");
+    const el = document.createElement("div");
+    el.className = `toast ${type}`;
+    el.textContent = message;
+    c.appendChild(el);
+    setTimeout(() => {
+      el.style.transition = "opacity 0.3s, transform 0.3s";
+      el.style.opacity = "0";
+      el.style.transform = "translateX(20px)";
+      setTimeout(() => el.remove(), 300);
+    }, duration);
+  },
+  confirm(title, message) {
+    return new Promise(resolve => {
+      const modal = document.getElementById("confirmModal");
+      document.getElementById("confirmTitle").textContent = title;
+      document.getElementById("confirmMessage").textContent = message;
+      modal.classList.add("open");
+      const ok = document.getElementById("confirmOk");
+      const cancel = document.getElementById("confirmCancel");
+      const cleanup = (r) => { modal.classList.remove("open"); ok.onclick = null; cancel.onclick = null; resolve(r); };
+      ok.onclick = () => cleanup(true);
+      cancel.onclick = () => cleanup(false);
+    });
+  },
+  openModal(id) { document.getElementById(id).classList.add("open"); },
+  closeModal(id) { document.getElementById(id).classList.remove("open"); },
+  openFormModal(title, bodyHtml) {
+    document.getElementById("formModalTitle").textContent = title;
+    document.getElementById("formModalBody").innerHTML = bodyHtml;
+    this.openModal("formModal");
+  },
+  closeFormModal() { this.closeModal("formModal"); }
+};
+
+const Notify = {
+  permission: "default",
+  async requestPermission() {
+    if (!("Notification" in window)) return;
+    if (Notification.permission === "granted") { this.permission = "granted"; return; }
+    if (Notification.permission === "denied") { this.permission = "denied"; return; }
+    const p = await Notification.requestPermission();
+    this.permission = p;
+  },
+  push(title, body, tag = "mytenterprise") {
+    UI.toast(`${title}: ${body}`, "success", 4000);
+    if (this.permission === "granted") {
+      try { new Notification(title, { body, tag, silent: false }); } catch(e) {}
+    }
+  },
+  levyReminder(memberName, levyTitle) {
+    const title = "💰 Outstanding Levy";
+    const body = `Hi ${memberName}, you have an outstanding payment for "${levyTitle}".`;
+    UI.toast(`${title} — ${body}`, "warn", 6000);
+    if (this.permission === "granted") {
+      try { new Notification(title, { body, tag: "levy-reminder" }); } catch(e) {}
+    }
+  }
+};
+
+const Auth = {
+  async initDemoPasswords() {
+    const demos = [
+      { id: "u_tunde", pw: "leader123" },
+      { id: "u_chioma", pw: "neighbor123" },
+      { id: "u_ibrahim", pw: "ibrahim123" },
+      { id: "u_david", pw: "david123" },
+      { id: "u_priya", pw: "priya123" },
+      { id: "u_jin", pw: "jin123" }
+    ];
+    let changed = false;
+    for (const d of demos) {
+      const u = State.userById(d.id);
+      if (u && !u.passwordHash) { u.passwordHash = await Utils.hashPassword(d.pw); changed = true; }
+    }
+    if (!State.data.superAdmin.passwordHash) {
+      State.data.superAdmin.passwordHash = await Utils.hashPassword("admin123");
+      changed = true;
+    }
+    if (changed) State.save();
+  },
+  async signupTenant(form) {
+    const slug = Utils.slugify(form.slug);
+    if (!slug) { UI.toast("Invalid community slug.", "error"); return false; }
+    if (State.data.tenants.some(t => t.slug === slug)) {
+      UI.toast("That community slug is already taken.", "error"); return false;
+    }
+    const email = form.email.trim().toLowerCase();
+    if (State.data.users.some(u => u.email.toLowerCase() === email)) {
+      UI.toast("An account with that email already exists.", "error"); return false;
+    }
+    const tenantId = Utils.uid("t");
+    const ownerId = Utils.uid("u");
+    const inviteCode = Utils.genInviteCode();
+    const now = new Date().toISOString();
+    const plan = PLANS[form.plan] ? form.plan : "free";
+    State.data.tenants.push({
+      id: tenantId, slug, name: form.tenantName.trim(),
+      description: "", ownerId, plan, status: "active",
+      inviteCode, createdAt: now,
+      settings: { theme: "light", accent: "#10764e" },
+      billing: {
+        currentPeriodStart: now,
+        currentPeriodEnd: new Date(Date.now() + 86400_000 * 30).toISOString(),
+        history: plan !== "free" ? [{ id: Utils.uid("inv"), date: now.slice(0,10), amount: PLANS[plan].price, plan, status: "paid" }] : []
+      },
+      usage: { messagesThisMonth: 0 }
+    });
+    State.data.notices[tenantId] = [];
+    State.data.messages[tenantId] = [];
+    State.data.spamLog[tenantId] = [];
+    State.data.sosLog[tenantId] = [];
+    State.data.dms[tenantId] = [];
+    State.data.polls[tenantId] = [];
+    State.data.lostFound[tenantId] = [];
+    State.data.levies[tenantId] = [];
+    State.data.payments[tenantId] = [];
+    State.data.expenses[tenantId] = [];
+    State.data.reminders[tenantId] = [];
+    State.data.users.push({
+      id: ownerId, tenantId, name: form.name.trim(), email,
+      passwordHash: await Utils.hashPassword(form.password),
+      street: form.street.trim(), phone: (form.phone || "").trim(),
+      bio: "", avatar: "", role: "leader", status: "approved", joinedAt: now,
+      lastOutstandingReminderAt: 0
+    });
+    State.currentUserId = ownerId;
+    State.currentTenantId = tenantId;
+    State.audit("tenant_created", { tenantId, slug, plan });
+    State.save();
+    UI.toast(`Welcome! ${form.tenantName} is live.`, "success");
+    return true;
+  },
+  async login(email, password) {
+    const emailLc = email.trim().toLowerCase();
+    if (emailLc === State.data.superAdmin.email.toLowerCase()) {
+      const hash = await Utils.hashPassword(password);
+      if (hash !== State.data.superAdmin.passwordHash) {
+        UI.toast("Incorrect password.", "error"); return false;
+      }
+      State.currentUserId = "__superadmin__";
+      State.currentTenantId = null;
+      State.save();
+      UI.toast("Signed in as Platform Admin.", "success");
+      return true;
+    }
+    const user = State.data.users.find(u => u.email.toLowerCase() === emailLc);
+    if (!user) { UI.toast("No account found with that email.", "error"); return false; }
+    const hash = await Utils.hashPassword(password);
+    if (user.passwordHash && user.passwordHash !== hash) {
+      UI.toast("Incorrect password.", "error"); return false;
+    }
+    State.currentUserId = user.id;
+    State.currentTenantId = user.tenantId;
+    State.save();
+    UI.toast(`Welcome back, ${user.name.split(" ")[0]}!`, "success");
+    return true;
+  },
+  logout() {
+    State.currentUserId = null;
+    State.currentTenantId = null;
+    State.save();
+    UI.toast("Signed out.", "success");
+  },
+  async joinCommunity(form) {
+    const code = form.code.trim().toUpperCase();
+    const tenant = State.data.tenants.find(t => t.inviteCode === code && t.status === "active");
+    if (!tenant) { UI.toast("Invalid or expired invite code.", "error"); return false; }
+    const email = form.email.trim().toLowerCase();
+    const existing = State.data.users.find(u => u.tenantId === tenant.id && u.email.toLowerCase() === email);
+    if (existing) { UI.toast("You already have an account in this community. Please sign in.", "warn"); return false; }
+    const currentMembers = State.tenantUsers(tenant.id).filter(u => u.status === "approved").length;
+    const limit = PLANS[tenant.plan].members;
+    if (currentMembers >= limit) {
+      UI.toast(`This community has reached its ${PLANS[tenant.plan].name} plan member limit.`, "error");
+      return false;
+    }
+    const userId = Utils.uid("u");
+    State.data.users.push({
+      id: userId, tenantId: tenant.id, name: form.name.trim(), email,
+      passwordHash: await Utils.hashPassword(form.password),
+      street: form.street.trim(), phone: (form.phone || "").trim(),
+      bio: "", avatar: "", role: "member", status: "pending", joinedAt: new Date().toISOString(),
+      lastOutstandingReminderAt: 0
+    });
+    State.currentUserId = userId;
+    State.currentTenantId = tenant.id;
+    State.audit("join_requested", { tenantId: tenant.id });
+    State.save();
+    UI.toast(`Request sent to ${tenant.name} leaders.`, "success");
+    return true;
+  },
+  isSuperAdmin() { return State.currentUserId === "__superadmin__"; }
+};
+
+const Router = {
+  go(route) { window.location.hash = route; },
+  current() {
+    const h = window.location.hash.replace(/^#\/?/, "") || "landing";
+    return { route: h };
+  }
+};
+
+function postLoginRedirect() {
+  if (Auth.isSuperAdmin()) { Router.go("app"); return; }
+  const user = State.currentUser();
+  if (!user) { Router.go("signin"); return; }
+  Router.go("app");
+}
+
+const Finance = {
+  isPaid(tenantId, levyId, userId, periodKey) {
+    return (State.data.payments[tenantId] || []).some(p =>
+      p.levyId === levyId && p.userId === userId && p.periodKey === periodKey);
+  },
+  periodKeyFor(levy, year, month) {
+    if (levy.type === "monthly") return `${year}-${String(month + 1).padStart(2,'0')}`;
+    if (levy.type === "yearly") return `${year}`;
+    return levy.id;
+  },
+  appliesIn(levy, year, month) {
+    if (levy.type === "monthly") return true;
+    if (levy.type === "yearly") {
+      if (!levy.dueDate) return false;
+      const d = new Date(levy.dueDate);
+      return d.getFullYear() === year;
+    }
+    if (!levy.dueDate) return false;
+    const d = new Date(levy.dueDate);
+    return d.getFullYear() === year && d.getMonth() === month;
+  },
+  dueDateFor(levy, year, month) {
+    if (levy.type === "monthly") {
+      const day = Math.min(levy.dueDay || 5, 28);
+      return new Date(year, month, day);
+    }
+    if (levy.type === "yearly" && levy.dueDate) return new Date(levy.dueDate);
+    if (levy.type === "one-time" && levy.dueDate) return new Date(levy.dueDate);
+    return null;
+  },
+  totalIncome(tenantId) {
+    return (State.data.payments[tenantId] || []).reduce((s, p) => s + (Number(p.amount) || 0), 0);
+  },
+  totalExpenses(tenantId) {
+    return (State.data.expenses[tenantId] || []).reduce((s, e) => s + (Number(e.amount) || 0), 0);
+  },
+  outstandingForUser(tenantId, userId) {
+    const now = new Date();
+    const levies = (State.data.levies[tenantId] || []).filter(l => l.active);
+    let total = 0;
+    const items = [];
+    for (const levy of levies) {
+      if (levy.type === "monthly") {
+        const pk = this.periodKeyFor(levy, now.getFullYear(), now.getMonth());
+        if (!this.isPaid(tenantId, levy.id, userId, pk)) {
+          total += levy.amount;
+          items.push({ levy, periodKey: pk, amount: levy.amount });
+        }
+      } else if (levy.type === "yearly") {
+        if (levy.dueDate) {
+          const d = new Date(levy.dueDate);
+          if (d.getFullYear() === now.getFullYear()) {
+            const pk = this.periodKeyFor(levy, now.getFullYear(), now.getMonth());
+            if (!this.isPaid(tenantId, levy.id, userId, pk)) {
+              total += levy.amount;
+              items.push({ levy, periodKey: pk, amount: levy.amount });
+            }
+          }
+        }
+      } else if (levy.type === "one-time") {
+        if (levy.dueDate) {
+          const pk = levy.id;
+          if (!this.isPaid(tenantId, levy.id, userId, pk)) {
+            total += levy.amount;
+            items.push({ levy, periodKey: pk, amount: levy.amount });
+          }
+        }
+      }
+    }
+    return { total, items };
+  },
+  usersWithOutstanding(tenantId) {
+    const approved = State.tenantUsers(tenantId).filter(u => u.status === "approved");
+    return approved.map(u => {
+      const out = this.outstandingForUser(tenantId, u.id);
+      return { user: u, ...out };
+    }).filter(x => x.total > 0);
+  }
+};
+
+/* =========================================================
+   RENDER
+   ========================================================= */
+const Render = {
+  all() {
+    const { route } = Router.current();
+    const user = State.currentUser();
+    const isSuper = Auth.isSuperAdmin();
+
+    document.getElementById("landingView").classList.add("hidden");
+    document.getElementById("authView").classList.add("hidden");
+    document.getElementById("pickerView").classList.add("hidden");
+    document.getElementById("appShell").classList.add("hidden");
+    document.body.classList.remove("has-bottom-nav");
+
+    if (route === "landing" || route === "features" || route === "how" || route === "pricing") {
+      document.getElementById("landingView").classList.remove("hidden");
+      this.landingStats();
+      window.scrollTo(0, 0);
+      return;
+    }
+    if (route === "signup" || route === "signin" || route === "join") {
+      document.getElementById("authView").classList.remove("hidden");
+      document.getElementById("authSignup").classList.toggle("hidden", route !== "signup");
+      document.getElementById("authSignin").classList.toggle("hidden", route !== "signin");
+      document.getElementById("authJoin").classList.toggle("hidden", route !== "join");
+      window.scrollTo(0, 0);
+      return;
+    }
+    if (!user && !isSuper) { Router.go("signin"); return; }
+    if (isSuper) {
+      document.getElementById("appShell").classList.remove("hidden");
+      this.renderSuperAdminShell();
+      this.renderSuperAdmin();
+      return;
+    }
+    if (!State.currentTenantId) { Router.go("signup"); return; }
+    document.getElementById("appShell").classList.remove("hidden");
+    document.body.classList.add("has-bottom-nav");
+    this.renderTenantShell();
+    this.renderMemberApp();
+    this.renderBottomNav();
+    // Check outstanding dues overlay
+    this.checkOutstandingOverlay();
+  },
+
+  landingStats() {
+    const tenants = State.data.tenants.length;
+    const members = State.data.users.filter(u => u.status === "approved").length;
+    let msgs = 0;
+    for (const t of State.data.tenants) msgs += (State.data.messages[t.id] || []).length;
+    document.getElementById("lpStatTenants").textContent = tenants;
+    document.getElementById("lpStatMembers").textContent = members;
+    document.getElementById("lpStatMsgs").textContent = msgs;
+  },
+
+  renderTenantShell() {
+    const user = State.currentUser();
+    const tenant = State.currentTenant();
+    if (!tenant || !user) return;
+    const theme = tenant.settings?.theme || "light";
+    document.documentElement.setAttribute("data-theme", theme);
+    if (tenant.settings?.accent) {
+      document.documentElement.style.setProperty("--primary", tenant.settings.accent);
+    }
+    document.getElementById("appBrandName").textContent = tenant.name;
+    document.getElementById("appBrandSub").textContent = tenant.description ? tenant.description.slice(0, 50) : "Neighborhood app";
+
+    const isApproved = user.status === "approved";
+    const isLeader = isApproved && user.role === "leader";
+    const isOwner = tenant.ownerId === user.id;
+
+    const right = document.getElementById("appHeaderRight");
+    const rolePill = user.role === "leader" ? `<span class="pill pill-leader">Leader</span>` : "";
+    const statusPill = user.status === "approved" ? `<span class="pill pill-approved">Approved</span>` : `<span class="pill pill-pending">Pending</span>`;
+    const planPill = `<span class="pill pill-plan-${tenant.plan === 'enterprise' ? 'ent' : tenant.plan}">${PLANS[tenant.plan].name}</span>`;
+    const tenantChip = `<span class="tenant-chip" title="Current community">🏘️ ${Utils.escape(tenant.name)}</span>`;
+    const sosBtn = isApproved ? `<button type="button" class="sos-btn" id="sosBtn">🚨 SOS</button>` : "";
+
+    right.innerHTML = `
+      ${tenantChip}
+      ${planPill}
+      ${Utils.avatarHtml(user, 32)}
+      <button type="button" class="author-link" onclick="Render.openProfile('${user.id}')">${Utils.escape(user.name)}</button>
+      ${rolePill}${statusPill}
+      ${sosBtn}
+      <button type="button" class="icon sm" id="shellThemeToggle">${theme === "dark" ? "☀️" : "🌙"}</button>
+      <button type="button" class="secondary sm" onclick="Auth.logout(); Router.go('landing'); Render.all();">Sign out</button>
+    `;
+    document.getElementById("shellThemeToggle").onclick = () => {
+      const cur = tenant.settings?.theme || "light";
+      tenant.settings.theme = cur === "dark" ? "light" : "dark";
+      State.save();
+      this.renderTenantShell();
+      this.renderMemberApp();
+    };
+    const sos = document.getElementById("sosBtn");
+    if (sos) sos.onclick = () => this.triggerSOS();
+  },
+
+  renderBottomNav() {
+    const user = State.currentUser();
+    const tenant = State.currentTenant();
+    if (!user || !tenant || user.status !== "approved") {
+      document.getElementById("bottomNavInner").innerHTML = "";
+      return;
+    }
+    const out = Finance.outstandingForUser(tenant.id, user.id);
+    const finBadge = out.total > 0 ? `<span class="bn-badge">!</span>` : "";
+    let unread = 0;
+    for (const dm of (State.data.dms[tenant.id] || [])) {
+      if (!dm.participants.includes(user.id)) continue;
+      unread += dm.messages.filter(m => m.fromId !== user.id && !m.read).length;
+    }
+    const dmBadge = unread > 0 ? `<span class="bn-badge">${unread}</span>` : "";
+
+    const items = [
+      { tab: "info", icon: "📣", label: "Info" },
+      { tab: "chat", icon: "💬", label: "Discussion" },
+      { tab: "calendar", icon: "📅", label: "Calendar" },
+      { tab: "finance", icon: "💰", label: "Finance", badge: finBadge },
+      { tab: "dms", icon: "✉️", label: "DMs", badge: dmBadge }
+    ];
+    document.getElementById("bottomNavInner").innerHTML = items.map(it => `
+      <button type="button" class="bn-item ${State.activeTab === it.tab ? 'active' : ''}" data-bn="${it.tab}" style="position:relative;">
+        <span class="bn-icon">${it.icon}</span>
+        <span>${it.label}</span>
+        ${it.badge || ""}
+      </button>
+    `).join("");
+    document.querySelectorAll(".bn-item").forEach(el => {
+      el.onclick = () => this.switchTab(el.dataset.bn);
+    });
+  },
+
+  renderMemberApp() {
+    const user = State.currentUser();
+    const tenant = State.currentTenant();
+    if (!user || !tenant) return;
+
+    const isApproved = user.status === "approved";
+    const isLeader = isApproved && user.role === "leader";
+    const isOwner = tenant.ownerId === user.id;
+
+    document.getElementById("pendingBanner").classList.toggle("hidden", isApproved);
+    document.getElementById("memberApp").classList.remove("hidden");
+    document.getElementById("superAdminApp").classList.add("hidden");
+
+    document.getElementById("leaderTabBtn").classList.toggle("hidden", !isLeader);
+    document.getElementById("settingsTabBtn").classList.toggle("hidden", !(isLeader || isOwner));
+    document.getElementById("billingTabBtn").classList.toggle("hidden", !isOwner);
+    document.getElementById("leaderPostNoticeCard").classList.toggle("hidden", !isLeader);
+    document.getElementById("leaderCreatePollCard").classList.toggle("hidden", !isLeader);
+    document.getElementById("leaderFinanceCard").classList.toggle("hidden", !isLeader);
+    document.getElementById("mainTabs").classList.toggle("hidden", !isApproved);
+
+    if (!isApproved) State.activeTab = "info";
+    else if (!isLeader && State.activeTab === "leader") State.activeTab = "info";
+    else if (!isOwner && State.activeTab === "billing") State.activeTab = "info";
+    else if (!(isLeader || isOwner) && State.activeTab === "settings") State.activeTab = "info";
+
+    document.querySelectorAll(".tab-btn").forEach(btn =>
+      btn.classList.toggle("active", btn.dataset.tab === State.activeTab));
+    document.querySelectorAll(".tab-panel").forEach(panel =>
+      panel.classList.toggle("hidden", panel.id !== `tab-${State.activeTab}`));
+
+    this.notices();
+    this.chat();
+    this.dms();
+    this.calendar();
+    this.finance();
+    this.neighbors();
+    this.polls();
+    this.lostFound();
+    this.leaderPanel();
+    if (isLeader || isOwner) this.tenantSettings();
+    if (isOwner) this.billing();
+    this.updateBadges();
+  },
+
+  switchTab(tabName) {
+    State.activeTab = tabName;
+    this.renderMemberApp();
+    this.renderBottomNav();
+    if (tabName === "dms") this.markAllDmsRead();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  },
+
+  updateBadges() {
+    const user = State.currentUser();
+    const tenant = State.currentTenant();
+    if (!user || !tenant || user.status !== "approved") return;
+    let unread = 0;
+    for (const dm of (State.data.dms[tenant.id] || [])) {
+      if (!dm.participants.includes(user.id)) continue;
+      unread += dm.messages.filter(m => m.fromId !== user.id && !m.read).length;
+    }
+    const badge = document.getElementById("dmBadge");
+    if (unread > 0) { badge.textContent = unread; badge.classList.remove("hidden"); }
+    else badge.classList.add("hidden");
+    const pending = State.tenantUsers(tenant.id).filter(u => u.status === "pending").length;
+    document.getElementById("pendingCountBadge").textContent = pending;
+    const out = Finance.outstandingForUser(tenant.id, user.id);
+    const fb = document.getElementById("financeBadge");
+    if (out.total > 0) fb.classList.remove("hidden"); else fb.classList.add("hidden");
+  },
+
+  /* ---------- NOTICES ---------- */
+  notices() {
+    const user = State.currentUser();
+    const tenant = State.currentTenant();
+    const isLeader = user && user.status === "approved" && user.role === "leader";
+    const list = document.getElementById("noticesList");
+    const items = State.data.notices[tenant.id] || [];
+    if (!items.length) {
+      list.innerHTML = `<div class="empty-state"><span class="emoji">📭</span>No community updates yet.</div>`;
+      return;
+    }
+    const sorted = [...items].sort((a, b) => {
+      if (a.sos !== b.sos) return b.sos ? 1 : -1;
+      return Number(!!b.pinned) - Number(!!a.pinned);
+    });
+    list.innerHTML = sorted.map(n => {
+      const author = State.userById(n.authorId);
+      const pillClass = n.sos ? "pill-sos" : n.category === "Alert" ? "pill-alert" : n.category === "Event" ? "pill-event" : "pill-notice";
+      const itemClass = n.sos ? "sos" : n.pinned ? "pinned" : "";
+      const eventBadge = n.category === "Event" && n.eventDate ? `<span class="muted">📅 ${new Date(n.eventDate).toLocaleDateString()}</span>` : "";
+      return `
+        <div class="notice-item ${itemClass}">
+          <div class="notice-top">
+            <div class="row-flex">
+              ${n.sos ? `<span class="pill pill-sos">🚨 SOS EMERGENCY</span>` : n.pinned ? `<span class="pill pill-pinned">📌 Pinned</span>` : ""}
+              <span class="pill ${pillClass}">${Utils.escape(n.category)}</span>
+              <strong>${Utils.escape(n.title)}</strong>
+            </div>
+            <div class="row-flex">
+              <span class="muted">${Utils.relativeTime(n.createdAt)}</span>
+              ${isLeader ? `
+                ${!n.sos ? `<button type="button" class="secondary sm" onclick="Render.togglePin('${n.id}')">${n.pinned ? "Unpin" : "Pin"}</button>` : ""}
+                <button type="button" class="danger sm" onclick="Render.deleteNotice('${n.id}')">Delete</button>
+              ` : ""}
+            </div>
+          </div>
+          <p style="margin-bottom:6px;">${Utils.escape(n.body)}</p>
+          <div class="row-flex" style="justify-content:space-between;">
+            <span class="muted">Posted by ${author ? Utils.escape(author.name) : "Neighbor"} • ${new Date(n.createdAt).toLocaleString()}</span>
+            ${eventBadge}
+          </div>
+        </div>`;
+    }).join("");
+  },
+  togglePin(id) {
+    const t = State.currentTenant();
+    const n = (State.data.notices[t.id] || []).find(x => x.id === id);
+    if (!n) return;
+    n.pinned = !n.pinned; State.save(); this.notices();
+    UI.toast(n.pinned ? "Pinned to top." : "Unpinned.", "success");
+  },
+  async deleteNotice(id) {
+    const ok = await UI.confirm("Delete update?", "This cannot be undone.");
+    if (!ok) return;
+    const t = State.currentTenant();
+    State.data.notices[t.id] = (State.data.notices[t.id] || []).filter(n => n.id !== id);
+    State.save(); this.notices();
+    UI.toast("Update deleted.", "success");
+  },
+
+  /* ---------- DISCUSSION ROOM (formerly Chat) ---------- */
+  chat() {
+    const user = State.currentUser();
+    const t = State.currentTenant();
+    const chatBox = document.getElementById("chatBox");
+    const items = State.data.messages[t.id] || [];
+    document.getElementById("spamCounter").textContent = `${items.length} messages`;
+    if (!items.length) {
+      chatBox.innerHTML = `<div class="empty-state"><span class="emoji">💬</span>No messages yet. Start the discussion!</div>`;
+      return;
+    }
+    chatBox.innerHTML = items.map(m => {
+      const author = State.userById(m.authorId);
+      const canDelete = user && (user.role === "leader" || user.id === m.authorId);
+      const name = author ? Utils.escape(author.name) : "Unknown";
+      const reactions = m.reactions || {};
+      const reactionHtml = REACTIONS.map(emoji => {
+        const voters = reactions[emoji] || [];
+        const count = voters.length;
+        const mine = user && voters.includes(user.id);
+        if (count === 0 && !mine) return "";
+        return `<button type="button" class="reaction-btn ${mine ? "mine" : ""}" onclick="Render.toggleReaction('${m.id}','${emoji}')">${emoji} <span class="count">${count}</span></button>`;
+      }).join("");
+      const pickerHtml = user ? REACTIONS.map(emoji =>
+        `<button type="button" title="${emoji}" onclick="Render.toggleReaction('${m.id}','${emoji}')">${emoji}</button>`
+      ).join("") : "";
+      return `
+        <div class="msg-item">
+          <div class="msg-header">
+            <div class="row-flex">
+              ${Utils.avatarHtml(author, 26)}
+              <button type="button" class="author-link" onclick="Render.openProfile('${m.authorId}')">${name}</button>
+              ${author?.role === "leader" ? `<span class="pill pill-leader">Leader</span>` : ""}
+            </div>
+            <div class="row-flex">
+              <span class="muted">${Utils.relativeTime(m.createdAt)}</span>
+              ${canDelete ? `<button type="button" class="danger sm" onclick="Render.removeMessage('${m.id}')">Remove</button>` : ""}
+            </div>
+          </div>
+          <p>${Utils.escape(m.text)}</p>
+          ${Object.keys(reactions).some(k => reactions[k].length) ? `<div class="reactions">${reactionHtml}</div>` : ""}
+          <div class="reaction-picker">${pickerHtml}</div>
+        </div>`;
+    }).join("");
+    chatBox.scrollTop = chatBox.scrollHeight;
+  },
+  toggleReaction(msgId, emoji) {
+    const user = State.currentUser();
+    const t = State.currentTenant();
+    if (!user || user.status !== "approved") return;
+    const msg = (State.data.messages[t.id] || []).find(m => m.id === msgId);
+    if (!msg) return;
+    if (!msg.reactions) msg.reactions = {};
+    if (!msg.reactions[emoji]) msg.reactions[emoji] = [];
+    const list = msg.reactions[emoji];
+    const idx = list.indexOf(user.id);
+    if (idx >= 0) list.splice(idx, 1); else list.push(user.id);
+    if (list.length === 0) delete msg.reactions[emoji];
+    State.save(); this.chat();
+  },
+  async removeMessage(id) {
+    const user = State.currentUser();
+    const t = State.currentTenant();
+    const msg = (State.data.messages[t.id] || []).find(m => m.id === id);
+    if (!msg) return;
+    if (user.role === "leader" && msg.authorId !== user.id) {
+      const ok = await UI.confirm("Remove message?", "This will log it in the spam log.");
+      if (!ok) return;
+      const author = State.userById(msg.authorId);
+      State.data.spamLog[t.id].unshift({
+        id: Utils.uid("sp"), authorName: author ? author.name : "Unknown",
+        text: msg.text, removedAt: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+      });
+    }
+    State.data.messages[t.id] = (State.data.messages[t.id] || []).filter(m => m.id !== id);
+    State.save(); this.chat(); this.leaderPanel();
+    UI.toast("Message removed.", "success");
+  },
+
+  /* ---------- DMs ---------- */
+  dms() {
+    const user = State.currentUser();
+    const t = State.currentTenant();
+    if (!user) return;
+    const myDms = (State.data.dms[t.id] || []).filter(dm => dm.participants.includes(user.id));
+    const list = document.getElementById("dmList");
+    const listView = document.getElementById("dmListView");
+    const convView = document.getElementById("dmConversationView");
+    if (State.activeDmId) {
+      listView.classList.add("hidden");
+      convView.classList.remove("hidden");
+      this.renderDmConversation();
+      return;
+    }
+    listView.classList.remove("hidden");
+    convView.classList.add("hidden");
+    if (!myDms.length) {
+      list.innerHTML = `<div class="empty-state"><span class="emoji">📪</span>No conversations yet. Visit a neighbor's profile to start one.</div>`;
+      return;
+    }
+    myDms.sort((a, b) => {
+      const aLast = a.messages.at(-1)?.createdAt || "";
+      const bLast = b.messages.at(-1)?.createdAt || "";
+      return bLast.localeCompare(aLast);
+    });
+    list.innerHTML = myDms.map(dm => {
+      const partnerId = dm.participants.find(p => p !== user.id);
+      const partner = State.userById(partnerId);
+      const lastMsg = dm.messages.at(-1);
+      const unread = dm.messages.filter(m => m.fromId !== user.id && !m.read).length;
+      const preview = lastMsg ? (lastMsg.fromId === user.id ? "You: " : "") + lastMsg.text : "No messages yet";
+      return `
+        <div class="dm-item ${unread > 0 ? "unread" : ""}" onclick="Render.openDm('${dm.id}')">
+          ${Utils.avatarHtml(partner, 36)}
+          <div class="dm-item-info">
+            <div class="dm-item-name">${partner ? Utils.escape(partner.name) : "Unknown"}</div>
+            <div class="dm-item-preview">${Utils.escape(preview.slice(0, 60))}</div>
+          </div>
+          ${unread > 0 ? `<span class="dm-unread-badge">${unread}</span>` : ""}
+        </div>`;
+    }).join("");
+  },
+  openDm(dmId) { State.activeDmId = dmId; this.markDmRead(dmId); this.dms(); },
+  closeDm() { State.activeDmId = null; this.dms(); },
+  markDmRead(dmId) {
+    const user = State.currentUser();
+    const t = State.currentTenant();
+    if (!user) return;
+    const dm = (State.data.dms[t.id] || []).find(d => d.id === dmId);
+    if (!dm) return;
+    dm.messages.forEach(m => { if (m.fromId !== user.id) m.read = true; });
+    State.save();
+  },
+  markAllDmsRead() {
+    const user = State.currentUser();
+    const t = State.currentTenant();
+    if (!user) return;
+    (State.data.dms[t.id] || []).forEach(dm => {
+      if (!dm.participants.includes(user.id)) return;
+      dm.messages.forEach(m => { if (m.fromId !== user.id) m.read = true; });
+    });
+    State.save();
+  },
+  renderDmConversation() {
+    const user = State.currentUser();
+    const t = State.currentTenant();
+    const dm = (State.data.dms[t.id] || []).find(d => d.id === State.activeDmId);
+    if (!dm) { this.closeDm(); return; }
+    const partnerId = dm.participants.find(p => p !== user.id);
+    const partner = State.userById(partnerId);
+    document.getElementById("dmPartnerName").textContent = partner ? partner.name : "Unknown";
+    const box = document.getElementById("dmChatBox");
+    if (!dm.messages.length) {
+      box.innerHTML = `<div class="empty-state"><span class="emoji">👋</span>Say hello!</div>`;
+    } else {
+      box.innerHTML = dm.messages.map(m => {
+        const isMe = m.fromId === user.id;
+        const author = State.userById(m.fromId);
+        return `
+          <div class="msg-item" style="${isMe ? "background: var(--primary-soft); border-color: var(--primary);" : ""}">
+            <div class="msg-header">
+              <strong style="font-size: 0.82rem;">${isMe ? "You" : Utils.escape(author?.name || "Unknown")}</strong>
+              <span class="muted">${Utils.relativeTime(m.createdAt)}</span>
+            </div>
+            <p>${Utils.escape(m.text)}</p>
+          </div>`;
+      }).join("");
+      box.scrollTop = box.scrollHeight;
+    }
+  },
+  startDmWith(partnerId) {
+    const user = State.currentUser();
+    const t = State.currentTenant();
+    if (!user || user.id === partnerId) return;
+    let dm = (State.data.dms[t.id] || []).find(d =>
+      d.participants.includes(user.id) && d.participants.includes(partnerId));
+    if (!dm) {
+      dm = { id: Utils.uid("dm"), participants: [user.id, partnerId], messages: [] };
+      State.data.dms[t.id].push(dm);
+      State.save();
+    }
+    State.activeDmId = dm.id;
+    State.activeTab = "dms";
+    this.renderMemberApp();
+    this.renderBottomNav();
+    UI.closeModal("profileModal");
+  },
+
+  /* ---------- CALENDAR ---------- */
+  calendar() {
+    const t = State.currentTenant();
+    const user = State.currentUser();
+    const year = State.calYear;
+    const month = State.calMonth;
+    const monthNames = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+    document.getElementById("calTitle").textContent = `${monthNames[month]} ${year}`;
+
+    const firstDay = new Date(year, month, 1);
+    const lastDay = new Date(year, month + 1, 0);
+    const startDow = firstDay.getDay();
+    const daysInMonth = lastDay.getDate();
+    const today = new Date();
+    const todayKey = `${today.getFullYear()}-${today.getMonth()}-${today.getDate()}`;
+
+    const eventsByDay = {};
+    const addEvent = (dateStr, ev) => {
+      if (!dateStr) return;
+      const d = new Date(dateStr);
+      if (d.getFullYear() !== year || d.getMonth() !== month) return;
+      const key = d.getDate();
+      if (!eventsByDay[key]) eventsByDay[key] = [];
+      eventsByDay[key].push(ev);
+    };
+
+    (State.data.notices[t.id] || []).forEach(n => {
+      if (n.category === "Event" && n.eventDate) {
+        addEvent(n.eventDate, { type: "event", title: n.title, id: n.id, kind: "notice" });
+      }
+      if (n.sos) {
+        const d = new Date(n.createdAt);
+        if (d.getFullYear() === year && d.getMonth() === month) {
+          const key = d.getDate();
+          if (!eventsByDay[key]) eventsByDay[key] = [];
+          eventsByDay[key].push({ type: "sos", title: "SOS Alert", id: n.id, kind: "notice" });
+        }
+      }
+    });
+
+    (State.data.levies[t.id] || []).filter(l => l.active).forEach(levy => {
+      if (Finance.appliesIn(levy, year, month)) {
+        const d = Finance.dueDateFor(levy, year, month);
+        if (d) {
+          addEvent(d.toISOString().slice(0,10), {
+            type: "levy", title: `${levy.title} due`, id: levy.id, kind: "levy"
+          });
+        }
+      }
+    });
+
+    // Personal reminders for current user
+    const myReminders = (State.data.reminders[t.id] || []).filter(r => r.userId === user?.id);
+    myReminders.forEach(r => {
+      const d = new Date(r.date);
+      if (d.getFullYear() === year && d.getMonth() === month) {
+        const key = d.getDate();
+        if (!eventsByDay[key]) eventsByDay[key] = [];
+        eventsByDay[key].push({ type: "reminder", title: r.title, id: r.id, kind: "reminder" });
+      }
+    });
+
+    const dows = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+    let html = dows.map(d => `<div class="cal-dow">${d}</div>`).join("");
+
+    const prevMonthLast = new Date(year, month, 0).getDate();
+    for (let i = startDow - 1; i >= 0; i--) {
+      html += `<div class="cal-day other"><div class="cal-day-num">${prevMonthLast - i}</div></div>`;
+    }
+    for (let day = 1; day <= daysInMonth; day++) {
+      const isToday = `${year}-${month}-${day}` === todayKey;
+      const dayEvents = eventsByDay[day] || [];
+      const hasReminder = dayEvents.some(e => e.type === "reminder");
+      const eventsHtml = dayEvents.slice(0, 3).map(ev =>
+        `<div class="cal-event ${ev.type}" title="${Utils.escape(ev.title)}">${Utils.escape(ev.title)}</div>`
+      ).join("");
+      const more = dayEvents.length > 3 ? `<div class="muted" style="font-size:0.65rem;">+${dayEvents.length - 3} more</div>` : "";
+      html += `<div class="cal-day ${isToday ? 'today' : ''}" onclick="Render.onCalendarDayClick(${year}, ${month}, ${day})">
+        <div class="cal-day-num">
+          <span>${day}</span>
+          ${hasReminder ? `<span class="cal-reminder-icon" title="You have a reminder">🔔</span>` : ""}
+        </div>
+        ${eventsHtml}${more}
+      </div>`;
+    }
+    const totalCells = startDow + daysInMonth;
+    const trailing = (7 - (totalCells % 7)) % 7;
+    for (let i = 1; i <= trailing; i++) {
+      html += `<div class="cal-day other"><div class="cal-day-num">${i}</div></div>`;
+    }
+
+    document.getElementById("calGrid").innerHTML = html;
+
+    // Render my reminders list
+    this.renderMyReminders();
+  },
+
+  onCalendarDayClick(year, month, day) {
+    const user = State.currentUser();
+    const t = State.currentTenant();
+    if (!user || !t || user.status !== "approved") return;
+    const dateStr = `${year}-${String(month + 1).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+    const existing = (State.data.reminders[t.id] || []).find(r =>
+      r.userId === user.id && r.date === dateStr);
+
+    const html = `
+      <form id="reminderForm">
+        <div class="field">
+          <label>Date</label>
+          <input type="date" value="${dateStr}" readonly style="background:var(--bg);" />
+        </div>
+        <div class="field">
+          <label>Reminder title *</label>
+          <input id="rmTitle" required maxlength="100" placeholder="e.g., Pay security levy" value="${existing ? Utils.escape(existing.title) : ''}" />
+          <div class="field-hint">This reminder is private — only you can see it.</div>
+        </div>
+        <div class="row-flex" style="justify-content:flex-end; gap:8px;">
+          ${existing ? `<button type="button" class="danger sm" id="rmDelete">Delete</button>` : ""}
+          <button type="button" class="secondary" onclick="UI.closeFormModal()">Cancel</button>
+          <button type="submit">${existing ? 'Update' : 'Save'}</button>
+        </div>
+      </form>`;
+    UI.openFormModal(existing ? "Edit Reminder" : "Set Reminder", html);
+    document.getElementById("reminderForm").onsubmit = (e) => {
+      e.preventDefault();
+      const title = document.getElementById("rmTitle").value.trim();
+      if (!title) return;
+      if (existing) {
+        existing.title = title;
+      } else {
+        State.data.reminders[t.id].push({
+          id: Utils.uid("rm"), userId: user.id, date: dateStr, title,
+          createdAt: new Date().toISOString()
+        });
+      }
+      State.audit("reminder_set", { date: dateStr });
+      State.save();
+      UI.closeFormModal();
+      this.calendar();
+      UI.toast(existing ? "Reminder updated." : "Reminder set.", "success");
+    };
+    const delBtn = document.getElementById("rmDelete");
+    if (delBtn) delBtn.onclick = () => {
+      State.data.reminders[t.id] = (State.data.reminders[t.id] || []).filter(r => r.id !== existing.id);
+      State.save();
+      UI.closeFormModal();
+      this.calendar();
+      UI.toast("Reminder deleted.", "success");
+    };
+  },
+
+  renderMyReminders() {
+    const user = State.currentUser();
+    const t = State.currentTenant();
+    const list = document.getElementById("myRemindersList");
+    if (!user || !t) return;
+    const myReminders = (State.data.reminders[t.id] || [])
+      .filter(r => r.userId === user.id)
+      .sort((a, b) => a.date.localeCompare(b.date));
+    if (!myReminders.length) {
+      list.innerHTML = `<div class="empty-state"><span class="emoji">🔔</span>No reminders set. Click any date on the calendar to add one.</div>`;
+      return;
+    }
+    const today = new Date().toISOString().slice(0,10);
+    list.innerHTML = myReminders.map(r => {
+      const isPast = r.date < today;
+      const isToday = r.date === today;
+      const statusPill = isToday ? `<span class="pill pill-event">Today</span>`
+        : isPast ? `<span class="pill pill-resolved">Past</span>`
+        : `<span class="pill pill-notice">Upcoming</span>`;
+      return `
+        <div class="notice-item" style="${isPast ? 'opacity:0.6;' : ''}">
+          <div class="notice-top">
+            <div class="row-flex">
+              <strong>🔔 ${Utils.escape(r.title)}</strong>
+              ${statusPill}
+            </div>
+            <div class="row-flex">
+              <span class="muted">${new Date(r.date).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })}</span>
+              <button type="button" class="danger sm" onclick="Render.deleteReminder('${r.id}')">Delete</button>
+            </div>
+          </div>
+        </div>`;
+    }).join("");
+  },
+  deleteReminder(id) {
+    const t = State.currentTenant();
+    State.data.reminders[t.id] = (State.data.reminders[t.id] || []).filter(r => r.id !== id);
+    State.save();
+    this.calendar();
+    UI.toast("Reminder deleted.", "success");
+  },
+
+  /* ---------- FINANCE ---------- */
+  finance() {
+    const user = State.currentUser();
+    const t = State.currentTenant();
+    if (!user || !t) return;
+
+    // Year selector
+    const yearSel = document.getElementById("yearSelector");
+    const currentYear = new Date().getFullYear();
+    const years = [currentYear - 1, currentYear, currentYear + 1];
+    yearSel.innerHTML = years.map(y => `<option value="${y}" ${y === State.personalYear ? 'selected' : ''}>${y}</option>`).join("");
+
+    this.renderLeviesList();
+    this.renderPersonalYearChart();
+    this.renderFinanceReport();
+    this.renderFinanceSummary();
+  },
+
+  renderFinanceSummary() {
+    const user = State.currentUser();
+    const t = State.currentTenant();
+    if (!user || !t) return;
+    const income = Finance.totalIncome(t.id);
+    const expenses = Finance.totalExpenses(t.id);
+    const balance = income - expenses;
+    const myOut = Finance.outstandingForUser(t.id, user.id);
+
+    document.getElementById("financeSummary").innerHTML = `
+      <div class="finance-tile income">
+        <div class="label">Total Income</div>
+        <div class="value">${CURRENCY}${Utils.formatMoney(income)}</div>
+      </div>
+      <div class="finance-tile expense">
+        <div class="label">Total Expenses</div>
+        <div class="value">${CURRENCY}${Utils.formatMoney(expenses)}</div>
+      </div>
+      <div class="finance-tile balance">
+        <div class="label">Balance</div>
+        <div class="value">${CURRENCY}${Utils.formatMoney(balance)}</div>
+      </div>
+      <div class="finance-tile outstanding">
+        <div class="label">My Outstanding</div>
+        <div class="value">${CURRENCY}${Utils.formatMoney(myOut.total)}</div>
+      </div>
+    `;
+  },
+
+  renderPersonalYearChart() {
+    const user = State.currentUser();
+    const t = State.currentTenant();
+    if (!user || !t) return;
+    const year = State.personalYear;
+    const levies = (State.data.levies[t.id] || []).filter(l => l.active);
+    const monthNames = ["J","F","M","A","M","J","J","A","S","O","N","D"];
+
+    let maxAmount = 0;
+    const months = [];
+    for (let m = 0; m < 12; m++) {
+      let due = 0, paid = 0;
+      for (const levy of levies) {
+        if (!Finance.appliesIn(levy, year, m)) continue;
+        due += levy.amount;
+        const pk = Finance.periodKeyFor(levy, year, m);
+        if (Finance.isPaid(t.id, levy.id, user.id, pk)) paid += levy.amount;
+      }
+      if (due > maxAmount) maxAmount = due;
+      months.push({ m, due, paid, unpaid: due - paid });
+    }
+    if (maxAmount === 0) maxAmount = 1;
+
+    const bars = months.map(mo => {
+      const paidH = (mo.paid / maxAmount) * 100;
+      const unpaidH = (mo.unpaid / maxAmount) * 100;
+      return `
+        <div class="bar-col" title="${monthNames[mo.m]}: Paid ${CURRENCY}${Utils.formatMoney(mo.paid)} / Due ${CURRENCY}${Utils.formatMoney(mo.due)}">
+          <div class="bar-stack">
+            ${mo.paid > 0 ? `<div class="bar-seg paid" style="height:${paidH}%"></div>` : ""}
+            ${mo.unpaid > 0 ? `<div class="bar-seg unpaid" style="height:${unpaidH}%"></div>` : ""}
+          </div>
+          <div class="bar-label">${monthNames[mo.m]}</div>
+        </div>`;
+    }).join("");
+
+    const totalDue = months.reduce((s, m) => s + m.due, 0);
+    const totalPaid = months.reduce((s, m) => s + m.paid, 0);
+    const totalOut = totalDue - totalPaid;
+
+    document.getElementById("personalYearChart").innerHTML = `
+      <div class="bar-chart">${bars || `<div class="empty-state" style="grid-column:1/-1;">No levies for ${year}</div>`}</div>
+      <div class="bar-legend">
+        <div class="bar-legend-item"><span class="bar-legend-swatch" style="background:var(--primary);"></span>Paid</div>
+        <div class="bar-legend-item"><span class="bar-legend-swatch" style="background:var(--danger-soft);border:1px dashed var(--danger);"></span>Unpaid</div>
+      </div>
+      <div style="margin-top:14px; display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:10px;">
+        <div class="kv"><span>Total due (${year})</span><span>${CURRENCY}${Utils.formatMoney(totalDue)}</span></div>
+        <div class="kv"><span>Total paid</span><span style="color:var(--primary);">${CURRENCY}${Utils.formatMoney(totalPaid)}</span></div>
+        <div class="kv"><span>Outstanding</span><span style="color:var(--danger);">${CURRENCY}${Utils.formatMoney(totalOut)}</span></div>
+      </div>
+    `;
+  },
+
+  renderLeviesList() {
+    const user = State.currentUser();
+    const t = State.currentTenant();
+    const list = document.getElementById("leviesList");
+    const levies = (State.data.levies[t.id] || []).filter(l => l.active);
+    if (!levies.length) {
+      list.innerHTML = `<div class="empty-state"><span class="emoji">💰</span>No active levies.</div>`;
+      return;
+    }
+    const now = new Date();
+    list.innerHTML = levies.map(levy => {
+      const typePill = levy.type === "monthly" ? `<span class="pill pill-notice">Monthly</span>`
+        : levy.type === "yearly" ? `<span class="pill pill-event">Yearly</span>`
+        : `<span class="pill pill-pinned">One-time</span>`;
+
+      let statusHtml = "";
+      if (user.status === "approved") {
+        if (levy.type === "monthly") {
+          const pk = Finance.periodKeyFor(levy, now.getFullYear(), now.getMonth());
+          const paid = Finance.isPaid(t.id, levy.id, user.id, pk);
+          statusHtml = paid
+            ? `<span class="pill pill-approved">✓ Paid this month</span>`
+            : `<span class="pill pill-pending">Due by day ${levy.dueDay || 5}</span>`;
+        } else if (levy.type === "yearly" && levy.dueDate) {
+          const d = new Date(levy.dueDate);
+          const pk = Finance.periodKeyFor(levy, d.getFullYear(), d.getMonth());
+          const paid = d.getFullYear() === now.getFullYear() && Finance.isPaid(t.id, levy.id, user.id, pk);
+          if (d.getFullYear() === now.getFullYear()) {
+            statusHtml = paid
+              ? `<span class="pill pill-approved">✓ Paid for ${d.getFullYear()}</span>`
+              : `<span class="pill pill-pending">Due ${d.toLocaleDateString()}</span>`;
+          } else {
+            statusHtml = `<span class="muted">Due ${d.toLocaleDateString()}</span>`;
+          }
+        } else if (levy.type === "one-time" && levy.dueDate) {
+          const paid = Finance.isPaid(t.id, levy.id, user.id, levy.id);
+          const d = new Date(levy.dueDate);
+          const overdue = !paid && d < now;
+          statusHtml = paid
+            ? `<span class="pill pill-approved">✓ Paid</span>`
+            : overdue
+              ? `<span class="pill pill-alert">Overdue</span>`
+              : `<span class="pill pill-pending">Due ${d.toLocaleDateString()}</span>`;
+        }
+      }
+
+      return `
+        <div class="levy-card">
+          <div class="levy-top">
+            <div>
+              <strong>${Utils.escape(levy.title)}</strong>
+              <div class="row-flex" style="margin-top:4px;">${typePill}${statusHtml}</div>
+            </div>
+            <div class="levy-amount">${CURRENCY}${Utils.formatMoney(levy.amount)}</div>
+          </div>
+        </div>`;
+    }).join("");
+  },
+
+  renderFinanceReport() {
+    const t = State.currentTenant();
+    const filter = State.finReportFilter;
+    const payments = [...(State.data.payments[t.id] || [])].sort((a,b) => b.paidAt.localeCompare(a.paidAt));
+    const expenses = [...(State.data.expenses[t.id] || [])].sort((a,b) => b.date.localeCompare(a.date));
+
+    let rows = [];
+    if (filter === "all" || filter === "income") {
+      payments.forEach(p => {
+        const user = State.userById(p.userId);
+        const levy = (State.data.levies[t.id] || []).find(l => l.id === p.levyId);
+        rows.push({
+          kind: "income", date: p.paidAt.slice(0,10),
+          desc: `${user ? user.name : "Unknown"} → ${levy ? levy.title : "Levy"}`,
+          detail: `${p.method}`, amount: p.amount
+        });
+      });
+    }
+    if (filter === "all" || filter === "expense") {
+      expenses.forEach(e => {
+        rows.push({
+          kind: "expense", date: e.date,
+          desc: e.title,
+          detail: `${e.category}${e.receiptNote ? " · " + e.receiptNote : ""}`,
+          amount: e.amount
+        });
+      });
+    }
+    rows.sort((a,b) => b.date.localeCompare(a.date));
+
+    if (!rows.length) {
+      document.getElementById("financeReport").innerHTML = `<div class="empty-state"><span class="emoji">📊</span>No transactions yet.</div>`;
+      return;
+    }
+    document.getElementById("financeReport").innerHTML = `
+      <table class="data">
+        <thead><tr><th>Date</th><th>Description</th><th>Detail</th><th style="text-align:right;">Amount</th></tr></thead>
+        <tbody>
+          ${rows.map(r => `
+            <tr>
+              <td>${r.date}</td>
+              <td>
+                <strong>${Utils.escape(r.desc)}</strong>
+                <div class="muted" style="font-size:0.78rem;">${Utils.escape(r.detail)}</div>
+              </td>
+              <td><span class="pill ${r.kind === 'income' ? 'pill-approved' : 'pill-alert'}">${r.kind === 'income' ? 'Income' : 'Expense'}</span></td>
+              <td style="text-align:right; font-weight:700; color:${r.kind === 'income' ? 'var(--primary)' : 'var(--danger)'};">
+                ${r.kind === 'income' ? '+' : '-'}${CURRENCY}${Utils.formatMoney(r.amount)}
+              </td>
+            </tr>`).join("")}
+        </tbody>
+      </table>`;
+  },
+
+  /* ---------- LEVY/PAYMENT/EXPENSE FORMS ---------- */
+  openCreateLevyForm() {
+    const html = `
+      <form id="createLevyForm">
+        <div class="field"><label>Levy title *</label>
+          <input id="clTitle" required maxlength="80" placeholder="e.g., Monthly Security Levy" /></div>
+        <div class="grid-2">
+          <div class="field"><label>Type *</label>
+            <select id="clType" required>
+              <option value="monthly">Monthly</option>
+              <option value="yearly">Yearly</option>
+              <option value="one-time">One-time</option>
+            </select></div>
+          <div class="field"><label>Amount (${CURRENCY}) *</label>
+            <input id="clAmount" type="number" min="0" step="0.01" required placeholder="5000" /></div>
+        </div>
+        <div class="field" id="clDueDayField">
+          <label>Due day of month (1–28) *</label>
+          <input id="clDueDay" type="number" min="1" max="28" value="5" required />
+          <div class="field-hint">Members must pay by this day each month.</div>
+        </div>
+        <div class="field hidden" id="clDueDateField">
+          <label>Due date *</label>
+          <input id="clDueDate" type="date" />
+        </div>
+        <div class="row-flex" style="justify-content:flex-end;">
+          <button type="button" class="secondary" onclick="UI.closeFormModal()">Cancel</button>
+          <button type="submit">Create Levy</button>
+        </div>
+      </form>`;
+    UI.openFormModal("Create Levy", html);
+    const typeSel = document.getElementById("clType");
+    const updateFields = () => {
+      const t = typeSel.value;
+      document.getElementById("clDueDayField").classList.toggle("hidden", t !== "monthly");
+      document.getElementById("clDueDateField").classList.toggle("hidden", t === "monthly");
+    };
+    typeSel.addEventListener("change", updateFields);
+    updateFields();
+    document.getElementById("createLevyForm").onsubmit = (e) => {
+      e.preventDefault();
+      const user = State.currentUser();
+      const t = State.currentTenant();
+      const type = typeSel.value;
+      const levy = {
+        id: Utils.uid("lv"),
+        title: document.getElementById("clTitle").value.trim(),
+        type,
+        amount: parseFloat(document.getElementById("clAmount").value) || 0,
+        createdAt: new Date().toISOString(),
+        createdBy: user.id,
+        active: true
+      };
+      if (type === "monthly") {
+        levy.dueDay = parseInt(document.getElementById("clDueDay").value) || 5;
+      } else {
+        levy.dueDate = document.getElementById("clDueDate").value;
+        if (!levy.dueDate) { UI.toast("Due date is required.", "error"); return; }
+      }
+      State.data.levies[t.id].push(levy);
+      State.audit("levy_created", { levyId: levy.id, title: levy.title });
+      State.save();
+      UI.closeFormModal();
+      this.finance();
+      this.calendar();
+      UI.toast("Levy created.", "success");
+    };
+  },
+
+  openRecordPaymentForm() {
+    const t = State.currentTenant();
+    const approved = State.tenantUsers(t.id).filter(u => u.status === "approved");
+    const levies = (State.data.levies[t.id] || []).filter(l => l.active);
+    if (!levies.length) { UI.toast("Create a levy first.", "warn"); return; }
+
+    const levyOptions = levies.map(l => `<option value="${l.id}">${Utils.escape(l.title)} (${CURRENCY}${Utils.formatMoney(l.amount)})</option>`).join("");
+    const userOptions = approved.map(u => `<option value="${u.id}">${Utils.escape(u.name)} — ${Utils.escape(u.street)}</option>`).join("");
+
+    const html = `
+      <form id="recordPaymentForm">
+        <div class="field"><label>Levy *</label>
+          <select id="rpLevy" required>${levyOptions}</select></div>
+        <div class="field"><label>Member *</label>
+          <select id="rpUser" required>${userOptions}</select></div>
+        <div class="grid-2">
+          <div class="field"><label>Amount (${CURRENCY}) *</label>
+            <input id="rpAmount" type="number" min="0" step="0.01" required /></div>
+          <div class="field"><label>Method *</label>
+            <select id="rpMethod" required>
+              <option value="cash">Cash</option>
+              <option value="transfer">Transfer</option>
+            </select></div>
+        </div>
+        <div class="field"><label>Period *</label>
+          <select id="rpPeriod" required></select>
+          <div class="field-hint">Auto-filled based on levy type. Adjust if recording arrears.</div>
+        </div>
+        <div class="row-flex" style="justify-content:flex-end;">
+          <button type="button" class="secondary" onclick="UI.closeFormModal()">Cancel</button>
+          <button type="submit">Record Payment</button>
+        </div>
+      </form>`;
+    UI.openFormModal("Record Payment", html);
+
+    const levySel = document.getElementById("rpLevy");
+    const periodSel = document.getElementById("rpPeriod");
+    const amountInput = document.getElementById("rpAmount");
+
+    const updatePeriod = () => {
+      const levy = levies.find(l => l.id === levySel.value);
+      if (!levy) return;
+      amountInput.value = levy.amount;
+      const now = new Date();
+      periodSel.innerHTML = "";
+      if (levy.type === "monthly") {
+        for (let i = -6; i <= 1; i++) {
+          const d = new Date(now.getFullYear(), now.getMonth() + i, 1);
+          const pk = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
+          const label = d.toLocaleDateString(undefined, { month: "short", year: "numeric" });
+          periodSel.innerHTML += `<option value="${pk}" ${i === 0 ? 'selected' : ''}>${label}</option>`;
+        }
+      } else if (levy.type === "yearly") {
+        for (let y = now.getFullYear() - 2; y <= now.getFullYear() + 1; y++) {
+          periodSel.innerHTML += `<option value="${y}" ${y === now.getFullYear() ? 'selected' : ''}>${y}</option>`;
+        }
+      } else {
+        periodSel.innerHTML = `<option value="${levy.id}" selected>One-time (${Utils.escape(levy.title)})</option>`;
+      }
+    };
+    levySel.addEventListener("change", updatePeriod);
+    updatePeriod();
+
+    document.getElementById("recordPaymentForm").onsubmit = (e) => {
+      e.preventDefault();
+      const user = State.currentUser();
+      const t = State.currentTenant();
+      const levyId = levySel.value;
+      const userId = document.getElementById("rpUser").value;
+      const amount = parseFloat(amountInput.value) || 0;
+      const method = document.getElementById("rpMethod").value;
+      const periodKey = periodSel.value;
+      const existing = (State.data.payments[t.id] || []).find(p =>
+        p.levyId === levyId && p.userId === userId && p.periodKey === periodKey);
+      if (existing) { UI.toast("Payment already recorded for this period.", "warn"); return; }
+      State.data.payments[t.id].push({
+        id: Utils.uid("pay"), levyId, userId, amount, method, periodKey,
+        paidAt: new Date().toISOString(), recordedBy: user.id
+      });
+      State.audit("payment_recorded", { levyId, userId, amount, method, periodKey });
+      State.save();
+      UI.closeFormModal();
+      this.finance();
+      UI.toast("Payment recorded.", "success");
+    };
+  },
+
+  openLogExpenseForm() {
+    const catOptions = EXPENSE_CATEGORIES.map(c => `<option value="${c}">${c}</option>`).join("");
+    const html = `
+      <form id="logExpenseForm">
+        <div class="field"><label>Title *</label>
+          <input id="leTitle" required maxlength="80" placeholder="e.g., Gate motor repair" /></div>
+        <div class="grid-2">
+          <div class="field"><label>Category *</label>
+            <select id="leCategory" required>${catOptions}</select></div>
+          <div class="field"><label>Amount (${CURRENCY}) *</label>
+            <input id="leAmount" type="number" min="0" step="0.01" required /></div>
+        </div>
+        <div class="field"><label>Date *</label>
+          <input id="leDate" type="date" required value="${new Date().toISOString().slice(0,10)}" /></div>
+        <div class="field"><label>Note</label>
+          <textarea id="leNote" maxlength="300" placeholder="What was this expense for?"></textarea></div>
+        <div class="field"><label>Receipt / Reference</label>
+          <input id="leReceipt" maxlength="120" placeholder="Invoice #, voucher, etc." /></div>
+        <div class="row-flex" style="justify-content:flex-end;">
+          <button type="button" class="secondary" onclick="UI.closeFormModal()">Cancel</button>
+          <button type="submit">Log Expense</button>
+        </div>
+      </form>`;
+    UI.openFormModal("Log Expense", html);
+    document.getElementById("logExpenseForm").onsubmit = (e) => {
+      e.preventDefault();
+      const user = State.currentUser();
+      const t = State.currentTenant();
+      State.data.expenses[t.id].push({
+        id: Utils.uid("ex"),
+        title: document.getElementById("leTitle").value.trim(),
+        category: document.getElementById("leCategory").value,
+        amount: parseFloat(document.getElementById("leAmount").value) || 0,
+        date: document.getElementById("leDate").value,
+        note: document.getElementById("leNote").value.trim(),
+        receiptNote: document.getElementById("leReceipt").value.trim(),
+        loggedBy: user.id
+      });
+      State.audit("expense_logged");
+      State.save();
+      UI.closeFormModal();
+      this.finance();
+      this.calendar();
+      UI.toast("Expense logged.", "success");
+    };
+  },
+
+  async sendLevyReminders() {
+    const t = State.currentTenant();
+    const outstanding = Finance.usersWithOutstanding(t.id);
+    if (!outstanding.length) {
+      UI.toast("No outstanding dues — everyone is up to date!", "success");
+      return;
+    }
+    const ok = await UI.confirm(
+      `Send reminders to ${outstanding.length} member${outstanding.length > 1 ? 's' : ''}?`,
+      "Each member with outstanding dues will receive an in-app toast and browser notification."
+    );
+    if (!ok) return;
+    for (const { user, items } of outstanding) {
+      for (const it of items) {
+        Notify.levyReminder(user.name.split(" ")[0], it.levy.title);
+      }
+    }
+    State.audit("reminders_sent", { memberCount: outstanding.length });
+    State.save();
+    UI.toast(`Reminders sent to ${outstanding.length} member${outstanding.length > 1 ? 's' : ''}.`, "success");
+  },
+
+  /* ---------- OUTSTANDING DUES OVERLAY ---------- */
+  checkOutstandingOverlay() {
+    const user = State.currentUser();
+    const t = State.currentTenant();
+    const overlay = document.getElementById("outstandingOverlay");
+    if (!user || !t || user.status !== "approved" || user.role === "leader") {
+      overlay.classList.remove("open");
+      return;
+    }
+    const out = Finance.outstandingForUser(t.id, user.id);
+    if (out.total <= 0) {
+      overlay.classList.remove("open");
+      return;
+    }
+    // Check snooze: skip for 1 hour
+    const lastAt = user.lastOutstandingReminderAt || 0;
+    const oneHourMs = 60 * 60 * 1000;
+    if (Date.now() - lastAt < oneHourMs) {
+      overlay.classList.remove("open");
+      return;
+    }
+    document.getElementById("outstandingAmount").textContent = `${CURRENCY}${Utils.formatMoney(out.total)}`;
+    overlay.classList.add("open");
+  },
+
+  /* ---------- NEIGHBORS (with phone masking) ---------- */
+  neighbors() {
+    const currentUser = State.currentUser();
+    const t = State.currentTenant();
+    const grid = document.getElementById("neighborsGrid");
+    const q = State.neighborSearch.toLowerCase();
+    const filter = State.neighborFilter;
+    const isLeader = currentUser && currentUser.role === "leader";
+    const approved = State.tenantUsers(t.id).filter(u => u.status === "approved")
+      .filter(u => filter === "all" || u.role === filter)
+      .filter(u => !q || u.name.toLowerCase().includes(q)
+        || u.street.toLowerCase().includes(q)
+        || (u.bio || "").toLowerCase().includes(q));
+    if (!approved.length) {
+      grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;"><span class="emoji">🔍</span>No neighbors match.</div>`;
+      return;
+    }
+    grid.innerHTML = approved.map(u => {
+      const isSelf = currentUser && currentUser.id === u.id;
+      const phoneDisplay = isLeader || isSelf
+        ? Utils.escape(u.phone || "Not shared")
+        : Utils.escape(Utils.maskPhone(u.phone));
+      return `
+        <div class="member-card">
+          <div class="member-card-top">
+            ${Utils.avatarHtml(u, 56, "")}
+            <div style="flex:1;">
+              <div class="row-flex" style="justify-content: space-between; margin-bottom: 4px;">
+                <strong>${Utils.escape(u.name)} ${isSelf ? "(You)" : ""}</strong>
+                ${u.role === "leader" ? `<span class="pill pill-leader">Leader</span>` : ""}
+              </div>
+              <p class="muted" style="margin-bottom: 6px;">${Utils.escape(u.street)}</p>
+              <p class="muted" style="margin-bottom: 6px; font-size:0.82rem;">📞 ${phoneDisplay}</p>
+              <p style="font-size: 0.88rem;">${Utils.escape(u.bio || "No bio provided.")}</p>
+            </div>
+          </div>
+          <div>
+            <button type="button" class="secondary sm" onclick="Render.openProfile('${u.id}')">
+              ${isSelf ? "View / Edit Profile" : "View Profile"}
+            </button>
+          </div>
+        </div>`;
+    }).join("");
+  },
+
+  /* ---------- POLLS ---------- */
+  polls() {
+    const user = State.currentUser();
+    const t = State.currentTenant();
+    const list = document.getElementById("pollsList");
+    const items = State.data.polls[t.id] || [];
+    if (!items.length) {
+      list.innerHTML = `<div class="empty-state"><span class="emoji">📊</span>No polls yet.</div>`;
+      return;
+    }
+    list.innerHTML = [...items].reverse().map(p => {
+      const total = p.options.reduce((s, o) => s + o.voters.length, 0);
+      const myVote = user ? p.options.findIndex(o => o.voters.includes(user.id)) : -1;
+      const author = State.userById(p.createdBy);
+      const optionsHtml = p.options.map((o, idx) => {
+        const pct = total > 0 ? Math.round((o.voters.length / total) * 100) : 0;
+        const isMine = idx === myVote;
+        return `
+          <div class="poll-option ${isMine ? "mine" : ""}">
+            <div class="poll-bar-wrap" onclick="Render.votePoll('${p.id}', ${idx})">
+              <div class="poll-bar" style="width: ${pct}%;"></div>
+              <div class="poll-bar-label">
+                <span>${Utils.escape(o.text)} ${isMine ? "✓" : ""}</span>
+                <span>${o.voters.length} • ${pct}%</span>
+              </div>
+            </div>
+          </div>`;
+      }).join("");
+      return `
+        <div class="notice-item">
+          <div class="notice-top">
+            <div>
+              <strong>${Utils.escape(p.question)}</strong>
+              ${p.closed ? `<span class="pill pill-resolved">Closed</span>` : ""}
+            </div>
+            <span class="muted">${Utils.relativeTime(p.createdAt)} • ${total} vote${total !== 1 ? "s" : ""}</span>
+          </div>
+          ${optionsHtml}
+          <div class="row-flex" style="justify-content: space-between; margin-top: 8px;">
+            <span class="muted">By ${author ? Utils.escape(author.name) : "Leader"}</span>
+            ${user && user.role === "leader" && !p.closed ? `<button type="button" class="secondary sm" onclick="Render.closePoll('${p.id}')">Close Poll</button>` : ""}
+          </div>
+        </div>`;
+    }).join("");
+  },
+  votePoll(pollId, optionIdx) {
+    const user = State.currentUser();
+    const t = State.currentTenant();
+    if (!user || user.status !== "approved") { UI.toast("Sign in to vote.", "error"); return; }
+    const p = (State.data.polls[t.id] || []).find(x => x.id === pollId);
+    if (!p || p.closed) { UI.toast("This poll is closed.", "warn"); return; }
+    p.options.forEach(o => { const i = o.voters.indexOf(user.id); if (i >= 0) o.voters.splice(i, 1); });
+    const opt = p.options[optionIdx];
+    if (!opt.voters.includes(user.id)) opt.voters.push(user.id);
+    State.save(); this.polls();
+  },
+  closePoll(pollId) {
+    const t = State.currentTenant();
+    const p = (State.data.polls[t.id] || []).find(x => x.id === pollId);
+    if (!p) return;
+    p.closed = true; State.save(); this.polls();
+    UI.toast("Poll closed.", "success");
+  },
+
+  /* ---------- LOST & FOUND ---------- */
+  lostFound() {
+    const user = State.currentUser();
+    const t = State.currentTenant();
+    const list = document.getElementById("lfList");
+    const filter = State.lfFilter;
+    let items = [...(State.data.lostFound[t.id] || [])].reverse();
+    if (filter === "lost" || filter === "found") items = items.filter(i => i.type === filter);
+    if (filter === "open") items = items.filter(i => i.status === "open");
+    if (!items.length) {
+      list.innerHTML = `<div class="empty-state"><span class="emoji">🔎</span>No items on the board.</div>`;
+      return;
+    }
+    list.innerHTML = items.map(i => {
+      const author = State.userById(i.authorId);
+      const isAuthor = user && user.id === i.authorId;
+      const isLeader = user && user.role === "leader";
+      return `
+        <div class="lf-item ${i.status === "resolved" ? "resolved" : ""}">
+          <div class="lf-top">
+            <div class="row-flex">
+              <span class="pill ${i.type === "lost" ? "pill-lost" : "pill-found"}">${i.type === "lost" ? "🔍 LOST" : "🎁 FOUND"}</span>
+              ${i.status === "resolved" ? `<span class="pill pill-resolved">Resolved</span>` : ""}
+              <strong>${Utils.escape(i.title)}</strong>
+            </div>
+            <span class="muted">${Utils.relativeTime(i.createdAt)}</span>
+          </div>
+          ${i.location ? `<p class="muted" style="margin-bottom: 4px;">📍 ${Utils.escape(i.location)}</p>` : ""}
+          ${i.description ? `<p style="margin-bottom: 6px;">${Utils.escape(i.description)}</p>` : ""}
+          <p style="margin-bottom: 8px;"><strong>Contact:</strong> ${Utils.escape(i.contact)}</p>
+          <div class="row-flex" style="justify-content: space-between;">
+            <span class="muted">Posted by ${author ? Utils.escape(author.name) : "Neighbor"}</span>
+            ${(isAuthor || isLeader) && i.status === "open" ? `<button type="button" class="sm" onclick="Render.resolveLf('${i.id}')">Mark Resolved</button>` : ""}
+          </div>
+        </div>`;
+    }).join("");
+  },
+  resolveLf(id) {
+    const t = State.currentTenant();
+    const i = (State.data.lostFound[t.id] || []).find(x => x.id === id);
+    if (!i) return;
+    i.status = "resolved"; State.save(); this.lostFound();
+    UI.toast("Marked as resolved.", "success");
+  },
+
+  /* ---------- LEADER PANEL ---------- */
+  leaderPanel() {
+    const t = State.currentTenant();
+    const pending = State.tenantUsers(t.id).filter(u => u.status === "pending");
+    const reqList = document.getElementById("pendingRequestsList");
+    if (!pending.length) {
+      reqList.innerHTML = `<div class="empty-state"><span class="emoji">✅</span>No pending requests.</div>`;
+    } else {
+      reqList.innerHTML = pending.map(u => `
+        <div class="notice-item">
+          <div class="notice-top">
+            <div class="row-flex">
+              ${Utils.avatarHtml(u, 36)}
+              <div>
+                <strong>${Utils.escape(u.name)}</strong>
+                <div class="muted">${Utils.escape(u.street)}</div>
+              </div>
+            </div>
+            <span class="muted">${Utils.relativeTime(u.joinedAt)}</span>
+          </div>
+          <p class="muted" style="margin: 8px 0;">${Utils.escape(u.email)} ${u.bio ? "• " + Utils.escape(u.bio) : ""}</p>
+          <div class="row-flex">
+            <button type="button" class="sm" onclick="Render.approveUser('${u.id}')">Approve</button>
+            <button type="button" class="danger sm" onclick="Render.rejectUser('${u.id}')">Decline</button>
+          </div>
+        </div>`).join("");
+    }
+    const sosList = document.getElementById("sosLogList");
+    const sosItems = State.data.sosLog[t.id] || [];
+    if (!sosItems.length) {
+      sosList.innerHTML = `<div class="empty-state"><span class="emoji">🛡️</span>No SOS events recorded.</div>`;
+    } else {
+      sosList.innerHTML = sosItems.map(s => {
+        const author = State.userById(s.authorId);
+        return `
+          <div class="notice-item sos">
+            <div class="notice-top">
+              <strong>🚨 SOS from ${author ? Utils.escape(author.name) : "Unknown"}</strong>
+              <span class="muted">${new Date(s.createdAt).toLocaleString()}</span>
+            </div>
+            <p class="muted">${Utils.escape(s.message || "No additional details.")}</p>
+          </div>`;
+      }).join("");
+    }
+    const spamList = document.getElementById("spamLogList");
+    const spamItems = State.data.spamLog[t.id] || [];
+    if (!spamItems.length) {
+      spamList.innerHTML = `<div class="empty-state"><span class="emoji">🧹</span>No removed messages logged.</div>`;
+    } else {
+      spamList.innerHTML = spamItems.map(s => `
+        <div class="notice-item">
+          <div class="notice-top">
+            <strong>From: ${Utils.escape(s.authorName)}</strong>
+            <span class="muted">Removed ${Utils.escape(s.removedAt)}</span>
+          </div>
+          <p class="muted">"${Utils.escape(s.text)}"</p>
+        </div>`).join("");
+    }
+  },
+  approveUser(id) {
+    const u = State.userById(id);
+    if (u) { u.status = "approved"; State.audit("member_approved", { userId: id }); State.save(); this.renderMemberApp(); UI.toast(`${u.name} approved.`, "success"); }
+  },
+  async rejectUser(id) {
+    const u = State.userById(id);
+    if (!u) return;
+    const ok = await UI.confirm("Decline request?", `${u.name} will be removed.`);
+    if (!ok) return;
+    State.data.users = State.data.users.filter(x => x.id !== id);
+    State.audit("member_rejected", { userId: id });
+    State.save(); this.renderMemberApp();
+    UI.toast("Request declined.", "warn");
+  },
+
+  /* ---------- SOS ---------- */
+  async triggerSOS() {
+    const user = State.currentUser();
+    const t = State.currentTenant();
+    if (!user || user.status !== "approved") return;
+    const ok = await UI.confirm(
+      "🚨 Trigger Emergency SOS?",
+      "This will broadcast an emergency alert to all neighbors and notify leaders. Only use in real emergencies."
+    );
+    if (!ok) return;
+    const notice = {
+      id: Utils.uid("n"), title: `🚨 SOS — ${user.name} needs help`, category: "Alert",
+      body: `EMERGENCY ALERT from ${user.name} at ${user.street}. Please check on them immediately or contact local authorities.`,
+      authorId: user.id, createdAt: new Date().toISOString(), pinned: true, sos: true, eventDate: ""
+    };
+    State.data.notices[t.id].unshift(notice);
+    State.data.sosLog[t.id].unshift({
+      id: Utils.uid("sos"), authorId: user.id,
+      createdAt: new Date().toISOString(), message: `SOS triggered from ${user.street}`
+    });
+    State.audit("sos_triggered", { userId: user.id });
+    State.save();
+    UI.toast(`🚨 SOS broadcast to ${t.name}!`, "sos", 8000);
+    State.activeTab = "info";
+    this.renderMemberApp();
+    this.renderBottomNav();
+  },
+
+  /* ---------- TENANT SETTINGS ---------- */
+  tenantSettings() {
+    const t = State.currentTenant();
+    if (!t) return;
+    document.getElementById("tsName").value = t.name;
+    document.getElementById("tsSlug").value = t.slug;
+    document.getElementById("tsDesc").value = t.description || "";
+    document.getElementById("tsTheme").value = t.settings?.theme || "light";
+    document.getElementById("tsAccent").value = t.settings?.accent || "#10764e";
+    document.getElementById("inviteCodeDisplay").textContent = t.inviteCode;
+  },
+
+  /* ---------- BILLING ---------- */
+  billing() {
+    const t = State.currentTenant();
+    if (!t) return;
+    const plan = PLANS[t.plan];
+    const members = State.tenantUsers(t.id).filter(u => u.status === "approved").length;
+    const msgs = t.usage?.messagesThisMonth || 0;
+    const memberPct = plan.members === Infinity ? 0 : Math.round((members / plan.members) * 100);
+    const msgPct = plan.msgs === Infinity ? 0 : Math.round((msgs / plan.msgs) * 100);
+
+    document.getElementById("currentPlanCard").innerHTML = `
+      <div class="row-flex" style="justify-content: space-between; margin-bottom: 12px;">
+        <div>
+          <div style="font-size:1.4rem; font-weight:800;">${plan.name}</div>
+          <div class="muted">${CURRENCY}${Utils.formatMoney(plan.price)}/month · billed monthly</div>
+        </div>
+        <span class="pill pill-approved">Active</span>
+      </div>
+      <div class="kv"><span>Current period</span><span>${new Date(t.billing.currentPeriodStart).toLocaleDateString()} → ${new Date(t.billing.currentPeriodEnd).toLocaleDateString()}</span></div>
+      <div class="kv"><span>Next invoice</span><span>${CURRENCY}${Utils.formatMoney(plan.price)} on ${new Date(t.billing.currentPeriodEnd).toLocaleDateString()}</span></div>
+      <div class="kv"><span>Payment method</span><span>•••• 4242 (demo)</span></div>
+    `;
+    document.getElementById("usageCard").innerHTML = `
+      <div style="margin-bottom:14px;">
+        <div class="row-flex" style="justify-content: space-between;">
+          <strong>Members</strong>
+          <span class="muted">${members} / ${plan.members === Infinity ? "∞" : plan.members}</span>
+        </div>
+        <div class="usage-bar"><div class="usage-fill ${memberPct > 90 ? 'danger' : memberPct > 70 ? 'warn' : ''}" style="width:${Math.min(100, memberPct)}%"></div></div>
+      </div>
+      <div>
+        <div class="row-flex" style="justify-content: space-between;">
+          <strong>Messages this month</strong>
+          <span class="muted">${msgs} / ${plan.msgs === Infinity ? "∞" : plan.msgs}</span>
+        </div>
+        <div class="usage-bar"><div class="usage-fill ${msgPct > 90 ? 'danger' : msgPct > 70 ? 'warn' : ''}" style="width:${Math.min(100, msgPct)}%"></div></div>
+      </div>
+    `;
+    document.getElementById("planPickerCard").innerHTML = Object.entries(PLANS).map(([key, p]) => {
+      const isCurrent = t.plan === key;
+      return `
+        <div class="card" style="margin-bottom:0; ${isCurrent ? 'border-color: var(--primary); border-width: 2px;' : ''}">
+          <div style="font-weight:700; margin-bottom:4px;">${p.name}</div>
+          <div style="font-size:1.4rem; font-weight:800; margin-bottom:8px;">${CURRENCY}${Utils.formatMoney(p.price)}<small style="font-size:0.8rem; color:var(--muted); font-weight:500;">/mo</small></div>
+          <div class="muted" style="font-size:0.82rem; margin-bottom:10px;">${p.members === Infinity ? "∞" : p.members} members · ${p.msgs === Infinity ? "∞" : p.msgs} msgs</div>
+          <button type="button" class="${isCurrent ? 'secondary' : ''} sm" style="width:100%;" ${isCurrent ? 'disabled' : ''} onclick="Render.changePlan('${key}')">
+            ${isCurrent ? 'Current plan' : 'Switch to ' + p.name}
+          </button>
+        </div>`;
+    }).join("");
+
+    const hist = t.billing.history || [];
+    if (!hist.length) {
+      document.getElementById("billingHistory").innerHTML = `<div class="empty-state">No invoices yet.</div>`;
+    } else {
+      document.getElementById("billingHistory").innerHTML = `
+        <table class="data">
+          <thead><tr><th>Date</th><th>Plan</th><th>Amount</th><th>Status</th></tr></thead>
+          <tbody>
+            ${hist.map(inv => `
+              <tr>
+                <td>${inv.date}</td>
+                <td>${PLANS[inv.plan]?.name || inv.plan}</td>
+                <td>${CURRENCY}${Utils.formatMoney(inv.amount)}</td>
+                <td><span class="pill pill-approved">${inv.status}</span></td>
+              </tr>`).join("")}
+          </tbody>
+        </table>`;
+    }
+  },
+  async changePlan(newPlan) {
+    const t = State.currentTenant();
+    if (!t) return;
+    const p = PLANS[newPlan];
+    const ok = await UI.confirm(
+      `Switch to ${p.name}?`,
+      newPlan === "free"
+        ? "Downgrading may remove features."
+        : `You'll be charged ${CURRENCY}${Utils.formatMoney(p.price)}/month starting next billing cycle. Continue?`
+    );
+    if (!ok) return;
+    const oldPlan = t.plan;
+    t.plan = newPlan;
+    t.billing.history.push({
+      id: Utils.uid("inv"), date: new Date().toISOString().slice(0,10),
+      amount: p.price, plan: newPlan, status: "paid"
+    });
+    State.audit("plan_changed", { from: oldPlan, to: newPlan });
+    State.save();
+    this.billing();
+    this.renderTenantShell();
+    UI.toast(`Switched to ${p.name} plan.`, "success");
+  },
+
+  /* ---------- SUPER ADMIN ---------- */
+  renderSuperAdminShell() {
+    document.getElementById("memberApp").classList.add("hidden");
+    document.getElementById("superAdminApp").classList.remove("hidden");
+    document.getElementById("pendingBanner").classList.add("hidden");
+    document.getElementById("appBrandName").textContent = "MyTEnterprise Console";
+    document.getElementById("appBrandSub").textContent = "Platform administration";
+
+    const right = document.getElementById("appHeaderRight");
+    right.innerHTML = `
+      <span class="tenant-chip" style="background:var(--accent-soft); color:var(--accent);">🛡️ Super Admin</span>
+      <div class="avatar" style="background:var(--accent)">SA</div>
+      <strong>${Utils.escape(State.data.superAdmin.name)}</strong>
+      <button type="button" class="icon sm" id="saThemeToggle">🌙</button>
+      <button type="button" class="secondary sm" onclick="Auth.logout(); Router.go('landing'); Render.all();">Sign out</button>
+    `;
+    document.getElementById("saThemeToggle").onclick = () => {
+      const cur = document.documentElement.getAttribute("data-theme") || "light";
+      document.documentElement.setAttribute("data-theme", cur === "dark" ? "light" : "dark");
+    };
+    document.querySelectorAll(".dash-side-item").forEach(el => {
+      el.classList.toggle("active", el.dataset.sa === State.saPanel);
+      el.onclick = () => { State.saPanel = el.dataset.sa; this.renderSuperAdmin(); };
+    });
+  },
+  renderSuperAdmin() {
+    document.querySelectorAll(".sa-panel").forEach(p => p.classList.add("hidden"));
+    const panelId = "sa" + State.saPanel.charAt(0).toUpperCase() + State.saPanel.slice(1);
+    const panel = document.getElementById(panelId);
+    if (panel) panel.classList.remove("hidden");
+
+    const tenants = State.data.tenants;
+    const users = State.data.users;
+    const approvedUsers = users.filter(u => u.status === "approved");
+    const pendingUsers = users.filter(u => u.status === "pending");
+    const paidTenants = tenants.filter(t => t.plan !== "free" && t.status === "active");
+    const mrr = tenants.reduce((s, t) => s + (PLANS[t.plan]?.price || 0), 0);
+    let totalMsgs = 0;
+    for (const t of tenants) totalMsgs += (State.data.messages[t.id] || []).length;
+
+    document.getElementById("saStatTenants").textContent = tenants.length;
+    document.getElementById("saStatUsers").textContent = approvedUsers.length;
+    document.getElementById("saStatMrr").textContent = CURRENCY + Utils.formatMoney(mrr);
+    document.getElementById("saStatMsgs").textContent = totalMsgs;
+    document.getElementById("saStatPaid").textContent = paidTenants.length;
+    document.getElementById("saStatPending").textContent = pendingUsers.length;
+
+    const dist = { free: 0, pro: 0, enterprise: 0 };
+    tenants.forEach(t => dist[t.plan] = (dist[t.plan] || 0) + 1);
+    const total = tenants.length || 1;
+    document.getElementById("saPlanDist").innerHTML = Object.entries(dist).map(([k, v]) => `
+      <div style="margin-bottom:10px;">
+        <div class="row-flex" style="justify-content: space-between;">
+          <span class="pill pill-plan-${k === 'enterprise' ? 'ent' : k}">${PLANS[k].name}</span>
+          <span class="muted">${v} (${Math.round(v / total * 100)}%)</span>
+        </div>
+        <div class="usage-bar"><div class="usage-fill" style="width:${(v / total) * 100}%"></div></div>
+      </div>`).join("");
+
+    const tbody = document.querySelector("#saTenantsTable tbody");
+    tbody.innerHTML = tenants.map(t => {
+      const owner = State.userById(t.ownerId);
+      const members = State.tenantUsers(t.id).filter(u => u.status === "approved").length;
+      return `
+        <tr>
+          <td><strong>${Utils.escape(t.name)}</strong></td>
+          <td><code>/${Utils.escape(t.slug)}</code></td>
+          <td><span class="pill pill-plan-${t.plan === 'enterprise' ? 'ent' : t.plan}">${PLANS[t.plan].name}</span></td>
+          <td>${members}</td>
+          <td>${owner ? Utils.escape(owner.name) : "—"}</td>
+          <td>${new Date(t.createdAt).toLocaleDateString()}</td>
+          <td>
+            <button type="button" class="secondary sm" onclick="Render.saEnterTenant('${t.id}')">Enter</button>
+            <button type="button" class="danger sm" onclick="Render.saSuspendTenant('${t.id}')">${t.status === 'active' ? 'Suspend' : 'Activate'}</button>
+          </td>
+        </tr>`;
+    }).join("") || `<tr><td colspan="7" class="empty-state">No communities yet.</td></tr>`;
+
+    const utbody = document.querySelector("#saUsersTable tbody");
+    utbody.innerHTML = users.map(u => {
+      const t = State.tenantById(u.tenantId);
+      return `
+        <tr>
+          <td><strong>${Utils.escape(u.name)}</strong></td>
+          <td>${Utils.escape(u.email)}</td>
+          <td>${t ? Utils.escape(t.name) : "—"}</td>
+          <td>${u.role === "leader" ? `<span class="pill pill-leader">Leader</span>` : "Member"}</td>
+          <td>${u.status === "approved" ? `<span class="pill pill-approved">Approved</span>` : `<span class="pill pill-pending">Pending</span>`}</td>
+          <td><button type="button" class="danger sm" onclick="Render.saDeleteUser('${u.id}')">Delete</button></td>
+        </tr>`;
+    }).join("") || `<tr><td colspan="6" class="empty-state">No users yet.</td></tr>`;
+
+    const revenueByPlan = { free: 0, pro: 0, enterprise: 0 };
+    tenants.forEach(t => revenueByPlan[t.plan] = (revenueByPlan[t.plan] || 0) + (PLANS[t.plan]?.price || 0));
+    document.getElementById("saRevenueByPlan").innerHTML = Object.entries(revenueByPlan).map(([k, v]) => `
+      <div class="kv"><span>${PLANS[k].name}</span><span>${CURRENCY}${Utils.formatMoney(v)}/mo</span></div>
+    `).join("") + `<div class="kv" style="border-top:2px solid var(--border); margin-top:8px; padding-top:10px;"><span><strong>Total MRR</strong></span><span><strong>${CURRENCY}${Utils.formatMoney(mrr)}</strong></span></div>`;
+
+    const allInvoices = [];
+    tenants.forEach(t => (t.billing.history || []).forEach(inv => allInvoices.push({ ...inv, tenant: t.name })));
+    allInvoices.sort((a, b) => b.date.localeCompare(a.date));
+    document.getElementById("saInvoices").innerHTML = allInvoices.length ? `
+      <table class="data">
+        <thead><tr><th>Date</th><th>Community</th><th>Plan</th><th>Amount</th><th>Status</th></tr></thead>
+        <tbody>${allInvoices.map(i => `
+          <tr>
+            <td>${i.date}</td>
+            <td>${Utils.escape(i.tenant)}</td>
+            <td>${PLANS[i.plan]?.name || i.plan}</td>
+            <td>${CURRENCY}${Utils.formatMoney(i.amount)}</td>
+            <td><span class="pill pill-approved">${i.status}</span></td>
+          </tr>`).join("")}</tbody>
+      </table>` : `<div class="empty-state">No invoices yet.</div>`;
+
+    const auditList = document.getElementById("saAuditList");
+    if (!State.data.auditLog.length) {
+      auditList.innerHTML = `<div class="empty-state">No audit events yet.</div>`;
+    } else {
+      auditList.innerHTML = State.data.auditLog.slice(0, 50).map(a => `
+        <div class="notice-item">
+          <div class="notice-top">
+            <strong>${Utils.escape(a.action)}</strong>
+            <span class="muted">${new Date(a.at).toLocaleString()}</span>
+          </div>
+          <p class="muted">by ${Utils.escape(a.actor)} ${a.tenantId ? `· tenant ${Utils.escape(a.tenantId)}` : ""}</p>
+          ${Object.keys(a.meta || {}).length ? `<pre style="font-size:0.78rem; color:var(--muted); margin-top:4px; white-space:pre-wrap;">${Utils.escape(JSON.stringify(a.meta, null, 2))}</pre>` : ""}
+        </div>`).join("");
+    }
+  },
+  saEnterTenant(tenantId) {
+    const t = State.tenantById(tenantId);
+    if (!t) return;
+    State.currentUserId = t.ownerId;
+    State.currentTenantId = tenantId;
+    State.save();
+    Router.go("app");
+    Render.all();
+  },
+  async saSuspendTenant(tenantId) {
+    const t = State.tenantById(tenantId);
+    if (!t) return;
+    const action = t.status === "active" ? "suspend" : "activate";
+    const ok = await UI.confirm(`${action} ${t.name}?`, "This will affect all members of this community.");
+    if (!ok) return;
+    t.status = t.status === "active" ? "suspended" : "active";
+    State.audit(`tenant_${action}d`, { tenantId });
+    State.save();
+    this.renderSuperAdmin();
+    UI.toast(`${t.name} ${action}d.`, "success");
+  },
+  async saDeleteUser(userId) {
+    const u = State.userById(userId);
+    if (!u) return;
+    const ok = await UI.confirm(`Delete ${u.name}?`, "This cannot be undone.");
+    if (!ok) return;
+    State.data.users = State.data.users.filter(x => x.id !== userId);
+    State.audit("user_deleted", { userId, email: u.email });
+    State.save();
+    this.renderSuperAdmin();
+    UI.toast("User deleted.", "success");
+  },
+
+  /* ---------- PROFILE MODAL (with phone masking) ---------- */
+  openProfile(userId, editMode = false) {
+    const currentUser = State.currentUser();
+    const t = State.currentTenant();
+    if (!currentUser || currentUser.status !== "approved" || !t) {
+      UI.toast("Only approved neighbors can view profiles.", "error"); return;
+    }
+    const target = State.data.users.find(u => u.id === userId && u.tenantId === t.id);
+    if (!target) return;
+    const isSelf = currentUser.id === target.id;
+    const isLeader = currentUser.role === "leader";
+    const title = document.getElementById("modalTitle");
+    const body = document.getElementById("profileModalBody");
+    // Phone display logic: leaders and self see full, others see masked
+    const phoneDisplay = (isLeader || isSelf)
+      ? Utils.escape(target.phone || "Not shared")
+      : Utils.escape(Utils.maskPhone(target.phone));
+    if (editMode && isSelf) {
+      title.textContent = "Edit Your Profile";
+      const picHtml = target.avatar
+        ? `<img src="${target.avatar}" alt="profile">`
+        : Utils.initials(target.name);
+      body.innerHTML = `
+        <form id="editProfileForm">
+          <div class="pic-upload">
+            <div class="pic-preview" id="picPreview" style="background:${target.avatar ? 'transparent' : Utils.avatarColor(target.name)};color:${target.avatar ? 'inherit' : '#fff'};">${picHtml}</div>
+            <div class="pic-actions">
+              <button type="button" class="sm secondary" id="uploadPicBtn">📷 Upload Photo</button>
+              ${target.avatar ? `<button type="button" class="sm danger" id="removePicBtn">Remove</button>` : ""}
+            </div>
+            <input type="file" id="picFileInput" accept="image/*" style="display:none;" />
+          </div>
+          <div class="field"><label>Full Name *</label>
+            <input id="epName" required maxlength="60" value="${Utils.escape(target.name)}" /></div>
+          <div class="field"><label>Street *</label>
+            <input id="epStreet" required value="${Utils.escape(target.street)}" /></div>
+          <div class="field"><label>Phone</label>
+            <input id="epPhone" value="${Utils.escape(target.phone || "")}" /></div>
+          <div class="field"><label>Bio</label>
+            <textarea id="epBio" maxlength="140">${Utils.escape(target.bio || "")}</textarea></div>
+          <div class="row-flex" style="justify-content: flex-end;">
+            <button type="button" class="secondary" onclick="Render.openProfile('${target.id}', false)">Cancel</button>
+            <button type="submit">Save</button>
+          </div>
+        </form>`;
+      const fileInput = document.getElementById("picFileInput");
+      document.getElementById("uploadPicBtn").onclick = () => fileInput.click();
+      fileInput.onchange = (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        if (file.size > 2 * 1024 * 1024) { UI.toast("Image too large (max 2MB).", "error"); return; }
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement("canvas");
+            const size = 200;
+            canvas.width = size; canvas.height = size;
+            const ctx = canvas.getContext("2d");
+            const scale = Math.max(size / img.width, size / img.height);
+            const w = img.width * scale, h = img.height * scale;
+            ctx.drawImage(img, (size - w) / 2, (size - h) / 2, w, h);
+            const dataUrl = canvas.toDataURL("image/jpeg", 0.85);
+            target.avatar = dataUrl;
+            State.save();
+            const preview = document.getElementById("picPreview");
+            preview.style.background = "transparent";
+            preview.innerHTML = `<img src="${dataUrl}" alt="profile">`;
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      };
+      const removeBtn = document.getElementById("removePicBtn");
+      if (removeBtn) removeBtn.onclick = () => {
+        target.avatar = "";
+        State.save();
+        const preview = document.getElementById("picPreview");
+        preview.style.background = Utils.avatarColor(target.name);
+        preview.innerHTML = Utils.initials(target.name);
+      };
+      document.getElementById("editProfileForm").onsubmit = (e) => {
+        e.preventDefault();
+        target.name = document.getElementById("epName").value.trim();
+        target.street = document.getElementById("epStreet").value.trim();
+        target.phone = document.getElementById("epPhone").value.trim();
+        target.bio = document.getElementById("epBio").value.trim();
+        State.save();
+        this.renderMemberApp();
+        this.renderBottomNav();
+        this.openProfile(target.id, false);
+        UI.toast("Profile updated.", "success");
+      };
+    } else {
+      title.textContent = isSelf ? "Your Neighbor Profile" : "Neighbor Profile";
+      const dmBtn = !isSelf ? `<button type="button" class="sm" onclick="Render.startDmWith('${target.id}')">💬 Send Message</button>` : "";
+      body.innerHTML = `
+        <div style="text-align:center; margin-bottom:14px;">
+          ${Utils.avatarHtml(target, 72, "")}
+          <h3 style="margin-top:8px;">${Utils.escape(target.name)}</h3>
+          ${target.role === "leader" ? `<span class="pill pill-leader">Leader</span>` : ""}
+        </div>
+        <p style="margin-bottom:6px;"><strong>Street:</strong> ${Utils.escape(target.street)}</p>
+        <p style="margin-bottom:6px;"><strong>Phone:</strong> ${phoneDisplay}${(!isLeader && !isSelf) ? ' <span class="muted" style="font-size:0.75rem;">(hidden for privacy)</span>' : ''}</p>
+        <p style="margin-bottom:6px;"><strong>Bio:</strong> ${Utils.escape(target.bio || "No bio yet")}</p>
+        <div class="row-flex" style="justify-content: space-between; margin-top: 12px;">
+          <span class="muted">Member since ${new Date(target.joinedAt).toLocaleDateString()}</span>
+          <div class="row-flex">
+            ${dmBtn}
+            ${isSelf ? `<button type="button" class="sm" onclick="Render.openProfile('${target.id}', true)">Edit Profile</button>` : ""}
+          </div>
+        </div>`;
+    }
+    UI.openModal("profileModal");
+  }
+};
+
+/* =========================================================
+   EVENT BINDINGS
+   ========================================================= */
+document.addEventListener("DOMContentLoaded", async () => {
+  const savedTheme = localStorage.getItem(THEME_KEY);
+  if (savedTheme) document.documentElement.setAttribute("data-theme", savedTheme);
+
+  State.load();
+  await Auth.initDemoPasswords();
+  await Notify.requestPermission();
+
+  const updateThemeBtns = () => {
+    const t = document.documentElement.getAttribute("data-theme") || "light";
+    const lbl = t === "dark" ? "☀️" : "🌙";
+    ["lpThemeToggle", "authThemeToggle", "pickerThemeToggle"].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = lbl;
+    });
+  };
+  const toggleTheme = () => {
+    const cur = document.documentElement.getAttribute("data-theme") || "light";
+    const next = cur === "dark" ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", next);
+    localStorage.setItem(THEME_KEY, next);
+    updateThemeBtns();
+  };
+  ["lpThemeToggle", "authThemeToggle", "pickerThemeToggle"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.onclick = toggleTheme;
+  });
+  updateThemeBtns();
+
+  // Signup
+  document.getElementById("signupForm").onsubmit = async (e) => {
+    e.preventDefault();
+    const ok = await Auth.signupTenant({
+      tenantName: suTenantName.value, slug: suTenantSlug.value,
+      name: suName.value, email: suEmail.value, password: suPassword.value,
+      street: suStreet.value, phone: suPhone.value, plan: suPlan.value
+    });
+    if (ok) { e.target.reset(); Router.go("app"); Render.all(); }
+  };
+  document.getElementById("suTenantName").addEventListener("input", (e) => {
+    const slugEl = document.getElementById("suTenantSlug");
+    if (!slugEl.dataset.touched) slugEl.value = Utils.slugify(e.target.value);
+  });
+  document.getElementById("suTenantSlug").addEventListener("input", (e) => { e.target.dataset.touched = "1"; });
+
+  // Login
+  document.getElementById("loginForm").onsubmit = async (e) => {
+    e.preventDefault();
+    const ok = await Auth.login(liEmail.value, liPassword.value);
+    if (ok) { e.target.reset(); postLoginRedirect(); Render.all(); }
+  };
+  document.getElementById("demoSuperAdmin").onclick = async () => {
+    const ok = await Auth.login("admin@mytenterprise.local", "admin123");
+    if (ok) { postLoginRedirect(); Render.all(); }
+  };
+  document.getElementById("demoLeader").onclick = async () => {
+    const ok = await Auth.login("tunde@ourblock.local", "leader123");
+    if (ok) { postLoginRedirect(); Render.all(); }
+  };
+  document.getElementById("demoMember").onclick = async () => {
+    const ok = await Auth.login("chioma@ourblock.local", "neighbor123");
+    if (ok) { postLoginRedirect(); Render.all(); }
+  };
+
+  // Join
+  document.getElementById("joinForm").onsubmit = async (e) => {
+    e.preventDefault();
+    const ok = await Auth.joinCommunity({
+      code: jCode.value, name: jName.value, email: jEmail.value,
+      password: jPassword.value, street: jStreet.value, phone: jPhone.value
+    });
+    if (ok) { e.target.reset(); Router.go("app"); Render.all(); }
+  };
+
+  // Password meter
+  document.getElementById("suPassword").addEventListener("input", (e) => {
+    const v = e.target.value;
+    const bar = document.getElementById("pwMeter");
+    let score = 0;
+    if (v.length >= 6) score++;
+    if (v.length >= 10) score++;
+    if (/[A-Z]/.test(v) && /[a-z]/.test(v)) score++;
+    if (/\d/.test(v)) score++;
+    if (/[^A-Za-z0-9]/.test(v)) score++;
+    const pct = Math.min(100, score * 20);
+    bar.style.width = pct + "%";
+    bar.style.background = pct < 40 ? "var(--danger)" : pct < 80 ? "var(--warn)" : "var(--primary)";
+  });
+
+  // Tabs
+  document.getElementById("mainTabs").addEventListener("click", (e) => {
+    const btn = e.target.closest(".tab-btn");
+    if (btn && btn.dataset.tab) Render.switchTab(btn.dataset.tab);
+  });
+
+  // Notice form
+  document.getElementById("noticeForm").onsubmit = (e) => {
+    e.preventDefault();
+    const user = State.currentUser();
+    const t = State.currentTenant();
+    if (!user || user.role !== "leader") return;
+    State.data.notices[t.id].unshift({
+      id: Utils.uid("n"), title: noticeTitle.value.trim(),
+      category: noticeCategory.value, body: noticeBody.value.trim(),
+      authorId: user.id, createdAt: new Date().toISOString(),
+      pinned: noticePinned.checked, sos: false,
+      eventDate: noticeEventDate.value || ""
+    });
+    State.save(); e.target.reset(); Render.notices(); Render.calendar();
+    UI.toast("Update published.", "success");
+  };
+
+  // Discussion Room
+  document.getElementById("chatForm").onsubmit = (e) => {
+    e.preventDefault();
+    const user = State.currentUser();
+    const t = State.currentTenant();
+    if (!user || user.status !== "approved") return;
+    const text = chatInput.value.trim();
+    if (!text) return;
+    const plan = PLANS[t.plan];
+    if (plan.msgs !== Infinity && (t.usage.messagesThisMonth || 0) >= plan.msgs) {
+      UI.toast(`Message limit reached on ${plan.name} plan.`, "error"); return;
+    }
+    State.data.messages[t.id].push({
+      id: Utils.uid("m"), authorId: user.id, text,
+      createdAt: new Date().toISOString(), reactions: {}
+    });
+    t.usage.messagesThisMonth = (t.usage.messagesThisMonth || 0) + 1;
+    State.save(); chatInput.value = ""; Render.chat(); Render.updateBadges();
+  };
+
+  // Neighbor search + filters
+  document.getElementById("neighborSearch").addEventListener("input", (e) => {
+    State.neighborSearch = e.target.value; Render.neighbors();
+  });
+  document.querySelectorAll(".filter-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      State.neighborFilter = btn.dataset.filter;
+      Render.neighbors();
+    });
+  });
+
+  // Lost & Found
+  document.getElementById("lfForm").onsubmit = (e) => {
+    e.preventDefault();
+    const user = State.currentUser();
+    const t = State.currentTenant();
+    if (!user || user.status !== "approved") return;
+    State.data.lostFound[t.id].unshift({
+      id: Utils.uid("lf"), type: lfType.value, title: lfTitle.value.trim(),
+      description: lfDesc.value.trim(), location: lfLocation.value.trim(),
+      contact: lfContact.value.trim(), authorId: user.id,
+      createdAt: new Date().toISOString(), status: "open"
+    });
+    State.save(); e.target.reset(); Render.lostFound();
+    UI.toast("Posted to Lost & Found board.", "success");
+  };
+  document.querySelectorAll(".lf-filter").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".lf-filter").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      State.lfFilter = btn.dataset.lf;
+      Render.lostFound();
+    });
+  });
+
+  // Polls
+  document.getElementById("pollForm").onsubmit = (e) => {
+    e.preventDefault();
+    const user = State.currentUser();
+    const t = State.currentTenant();
+    if (!user || user.role !== "leader") return;
+    const inputs = document.querySelectorAll(".poll-option-input");
+    const options = Array.from(inputs).map(i => i.value.trim()).filter(Boolean);
+    if (options.length < 2) { UI.toast("Provide at least 2 options.", "error"); return; }
+    State.data.polls[t.id].push({
+      id: Utils.uid("p"), question: pollQuestion.value.trim(),
+      options: options.map(text => ({ text, voters: [] })),
+      createdBy: user.id, createdAt: new Date().toISOString(), closed: false
+    });
+    State.save(); e.target.reset(); Render.polls();
+    UI.toast("Poll published.", "success");
+  };
+
+  // DM
+  document.getElementById("dmBackBtn").onclick = () => Render.closeDm();
+  document.getElementById("dmForm").onsubmit = (e) => {
+    e.preventDefault();
+    const user = State.currentUser();
+    const t = State.currentTenant();
+    if (!user) return;
+    const dm = (State.data.dms[t.id] || []).find(d => d.id === State.activeDmId);
+    if (!dm) return;
+    const text = dmInput.value.trim();
+    if (!text) return;
+    dm.messages.push({
+      id: Utils.uid("dmm"), fromId: user.id, text,
+      createdAt: new Date().toISOString(), read: false
+    });
+    State.save(); dmInput.value = ""; Render.dms();
+  };
+
+  // Calendar nav
+  document.getElementById("calPrev").onclick = () => {
+    State.calMonth--;
+    if (State.calMonth < 0) { State.calMonth = 11; State.calYear--; }
+    Render.calendar();
+  };
+  document.getElementById("calNext").onclick = () => {
+    State.calMonth++;
+    if (State.calMonth > 11) { State.calMonth = 0; State.calYear++; }
+    Render.calendar();
+  };
+  document.getElementById("calToday").onclick = () => {
+    const now = new Date();
+    State.calYear = now.getFullYear();
+    State.calMonth = now.getMonth();
+    Render.calendar();
+  };
+
+  // Finance
+  document.getElementById("openCreateLevyBtn").onclick = () => Render.openCreateLevyForm();
+  document.getElementById("openRecordPaymentBtn").onclick = () => Render.openRecordPaymentForm();
+  document.getElementById("openLogExpenseBtn").onclick = () => Render.openLogExpenseForm();
+  document.getElementById("sendReminderBtn").onclick = () => Render.sendLevyReminders();
+  document.getElementById("yearSelector").addEventListener("change", (e) => {
+    State.personalYear = parseInt(e.target.value);
+    Render.renderPersonalYearChart();
+  });
+  document.querySelectorAll(".fin-report-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".fin-report-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      State.finReportFilter = btn.dataset.fin;
+      Render.renderFinanceReport();
+    });
+  });
+
+  // Tenant settings
+  document.getElementById("tenantSettingsForm").onsubmit = (e) => {
+    e.preventDefault();
+    const t = State.currentTenant();
+    if (!t) return;
+    t.name = tsName.value.trim();
+    t.description = tsDesc.value.trim();
+    t.settings.theme = tsTheme.value;
+    t.settings.accent = tsAccent.value || "#10764e";
+    State.audit("settings_updated");
+    State.save();
+    Render.renderTenantShell();
+    UI.toast("Settings saved.", "success");
+  };
+  document.getElementById("regenInviteBtn").onclick = async () => {
+    const ok = await UI.confirm("Regenerate invite code?", "The old code will stop working.");
+    if (!ok) return;
+    const t = State.currentTenant();
+    t.inviteCode = Utils.genInviteCode();
+    State.audit("invite_code_rotated");
+    State.save();
+    document.getElementById("inviteCodeDisplay").textContent = t.inviteCode;
+    UI.toast("New invite code generated.", "success");
+  };
+  document.getElementById("copyInviteBtn").onclick = () => {
+    const t = State.currentTenant();
+    navigator.clipboard?.writeText(t.inviteCode);
+    UI.toast("Invite code copied.", "success");
+  };
+  document.getElementById("resetTenantBtn").onclick = async () => {
+    const t = State.currentTenant();
+    const ok = await UI.confirm("Reset community data?", "All messages, notices, levies, payments, etc. will be deleted. Members will remain.");
+    if (!ok) return;
+    State.data.notices[t.id] = [];
+    State.data.messages[t.id] = [];
+    State.data.spamLog[t.id] = [];
+    State.data.sosLog[t.id] = [];
+    State.data.dms[t.id] = [];
+    State.data.polls[t.id] = [];
+    State.data.lostFound[t.id] = [];
+    State.data.levies[t.id] = [];
+    State.data.payments[t.id] = [];
+    State.data.expenses[t.id] = [];
+    State.data.reminders[t.id] = [];
+    t.usage.messagesThisMonth = 0;
+    State.audit("tenant_data_reset");
+    State.save();
+    Render.renderMemberApp();
+    UI.toast("Community data reset.", "success");
+  };
+  document.getElementById("deleteTenantBtn").onclick = async () => {
+    const t = State.currentTenant();
+    const user = State.currentUser();
+    if (t.ownerId !== user.id) { UI.toast("Only the owner can delete the community.", "error"); return; }
+    const ok = await UI.confirm("Delete this community?", "This permanently deletes all data and members. This cannot be undone.");
+    if (!ok) return;
+    State.data.tenants = State.data.tenants.filter(x => x.id !== t.id);
+    State.data.users = State.data.users.filter(u => u.tenantId !== t.id);
+    delete State.data.notices[t.id];
+    delete State.data.messages[t.id];
+    delete State.data.spamLog[t.id];
+    delete State.data.sosLog[t.id];
+    delete State.data.dms[t.id];
+    delete State.data.polls[t.id];
+    delete State.data.lostFound[t.id];
+    delete State.data.levies[t.id];
+    delete State.data.payments[t.id];
+    delete State.data.expenses[t.id];
+    delete State.data.reminders[t.id];
+    State.audit("tenant_deleted", { tenantId: t.id });
+    State.currentUserId = null;
+    State.currentTenantId = null;
+    State.save();
+    Router.go("landing");
+    Render.all();
+    UI.toast("Community deleted.", "success");
+  };
+
+  // Outstanding dues overlay buttons
+  document.getElementById("outstandingSkip").onclick = () => {
+    const user = State.currentUser();
+    if (user) {
+      user.lastOutstandingReminderAt = Date.now();
+      State.save();
+    }
+    document.getElementById("outstandingOverlay").classList.remove("open");
+    UI.toast("Reminder snoozed for 1 hour.", "success");
+  };
+  document.getElementById("outstandingProceed").onclick = () => {
+    document.getElementById("outstandingOverlay").classList.remove("open");
+    Render.switchTab("finance");
+  };
+
+  // Modals
+  document.getElementById("closeModalBtn").onclick = () => UI.closeModal("profileModal");
+  document.getElementById("closeFormModalBtn").onclick = () => UI.closeFormModal();
+  document.getElementById("profileModal").addEventListener("click", (e) => {
+    if (e.target.id === "profileModal") UI.closeModal("profileModal");
+  });
+  document.getElementById("formModal").addEventListener("click", (e) => {
+    if (e.target.id === "formModal") UI.closeFormModal();
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") { UI.closeModal("profileModal"); UI.closeModal("confirmModal"); UI.closeFormModal(); }
+  });
+
+  window.addEventListener("storage", (e) => {
+    if (e.key === STORAGE_KEY) { State.load(); Render.all(); }
+  });
+
+  window.addEventListener("hashchange", () => Render.all());
+
+  if (!window.location.hash) window.location.hash = "landing";
+  Render.all();
+});
+
+window.Render = Render;
+window.Router = Router;
+window.Auth = Auth;
+window.UI = UI;
+window.Finance = Finance;
+</script>
+</body>
+</html>
