@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
@@ -75,6 +75,8 @@ label { display: block; font-size: 0.82rem; font-weight: 600;
   font-size: 0.74rem; font-weight: 700; }
 .pill-approved { background: var(--primary-soft); color: var(--primary); }
 .pill-pending { background: var(--warn-soft); color: var(--warn); }
+.pill-review { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+[data-theme="dark"] .pill-review { background: #422006; color: #fde68a; border-color: #92400e; }
 .pill-leader { background: var(--accent-soft); color: var(--accent); }
 .pill-alert { background: var(--danger-soft); color: var(--danger); }
 .pill-notice { background: var(--primary-soft); color: var(--primary); }
@@ -87,10 +89,8 @@ label { display: block; font-size: 0.82rem; font-weight: 600;
 .pill-plan-free { background: #eef2f6; color: #475569; }
 .pill-plan-pro { background: var(--accent-soft); color: var(--accent); }
 .pill-plan-ent { background: #fff1d6; color: #9a5b00; }
-.pill-cash { background: #e0f2fe; color: #0369a1; }
-.pill-transfer { background: #fae8ff; color: #86198f; }
-[data-theme="dark"] .pill-cash { background: #0c4a6e; color: #bae6fd; }
-[data-theme="dark"] .pill-transfer { background: #4a044e; color: #f5d0fe; }
+.pill-voice { background: #dbeafe; color: #1e40af; }
+[data-theme="dark"] .pill-voice { background: #1e3a8a; color: #bfdbfe; }
 [data-theme="dark"] .pill-plan-free { background: #1f2937; color: #cbd5e1; }
 [data-theme="dark"] .pill-plan-ent { background: #3a2d18; color: var(--warn); }
 @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.6; } }
@@ -142,13 +142,6 @@ label { display: block; font-size: 0.82rem; font-weight: 600;
   display: grid; place-items: center; font-size: 1.3rem; margin-bottom: 14px; }
 .lp-feature h3 { font-size: 1.05rem; margin-bottom: 6px; }
 .lp-feature p { color: var(--muted); font-size: 0.92rem; }
-.lp-how { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; }
-.lp-step { text-align: center; padding: 20px; }
-.lp-step-num { width: 44px; height: 44px; border-radius: 50%;
-  background: var(--accent); color: #fff; display: grid; place-items: center;
-  font-weight: 800; margin: 0 auto 12px; font-size: 1.1rem; }
-.lp-step h3 { margin-bottom: 6px; }
-.lp-step p { color: var(--muted); font-size: 0.92rem; }
 .lp-pricing { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; }
 .lp-price-card { background: var(--card); border: 1px solid var(--border);
   border-radius: var(--radius); padding: 26px; position: relative; transition: 0.2s; }
@@ -167,11 +160,6 @@ label { display: block; font-size: 0.82rem; font-weight: 600;
   display: flex; gap: 8px; align-items: flex-start; }
 .lp-price-features li::before { content: "✓"; color: var(--primary); font-weight: 800; }
 .lp-price-card button { width: 100%; }
-.lp-testimonials { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; }
-.lp-testimonial { background: var(--card); border: 1px solid var(--border);
-  border-radius: var(--radius); padding: 22px; }
-.lp-testimonial p { font-style: italic; margin-bottom: 14px; }
-.lp-testimonial-author { display: flex; gap: 10px; align-items: center; }
 .lp-footer { background: var(--card); border-top: 1px solid var(--border);
   padding: 30px 20px; text-align: center; color: var(--muted); font-size: 0.88rem; }
 
@@ -199,7 +187,7 @@ label { display: block; font-size: 0.82rem; font-weight: 600;
 .avatar img { width: 100%; height: 100%; object-fit: cover; }
 
 .app-container { max-width: 1200px; margin: 0 auto; padding: 20px; flex: 1; width: 100%; }
-.auth-wrap { max-width: 460px; margin: 40px auto; }
+.auth-wrap { max-width: 520px; margin: 40px auto; }
 .auth-wrap h2 { font-size: 1.6rem; margin-bottom: 6px; }
 .auth-wrap .muted { margin-bottom: 20px; }
 .auth-switch { text-align: center; margin-top: 16px; font-size: 0.9rem; color: var(--muted); }
@@ -261,6 +249,10 @@ label { display: block; font-size: 0.82rem; font-weight: 600;
 .banner-pending { background: var(--warn-soft); border: 1px solid var(--warn);
   color: var(--warn); border-radius: var(--radius);
   padding: 14px 16px; margin-bottom: 16px; }
+.banner-review { background: #fef3c7; border: 1px solid #f59e0b;
+  color: #78350f; border-radius: var(--radius);
+  padding: 14px 16px; margin-bottom: 16px; }
+[data-theme="dark"] .banner-review { background: #422006; border-color: #92400e; color: #fde68a; }
 .empty-state { text-align: center; padding: 24px 12px; color: var(--muted); }
 .empty-state .emoji { font-size: 2rem; margin-bottom: 6px; display: block; }
 #toastContainer { position: fixed; bottom: 20px; right: 20px; z-index: 50;
@@ -290,12 +282,15 @@ label { display: block; font-size: 0.82rem; font-weight: 600;
 .reaction-picker { display: flex; gap: 4px; margin-top: 6px; }
 .reaction-picker button { padding: 4px 8px; font-size: 1rem; background: var(--bg);
   border: 1px solid var(--border); border-radius: 6px; cursor: pointer; }
+
+/* SOS button - SMALL */
 .sos-btn { background: var(--danger); color: #fff; border: none;
-  padding: 8px 14px; border-radius: 999px; font-weight: 800;
+  padding: 4px 10px; border-radius: 999px; font-weight: 800;
+  font-size: 0.72rem; line-height: 1;
   animation: sosPulse 2s infinite; }
 @keyframes sosPulse {
   0% { box-shadow: 0 0 0 0 rgba(185, 43, 39, 0.6); }
-  70% { box-shadow: 0 0 0 12px rgba(185, 43, 39, 0); }
+  70% { box-shadow: 0 0 0 8px rgba(185, 43, 39, 0); }
   100% { box-shadow: 0 0 0 0 rgba(185, 43, 39, 0); }
 }
 .dm-list { display: flex; flex-direction: column; gap: 8px; }
@@ -351,13 +346,12 @@ table.data th { color: var(--muted); font-size: 0.78rem; text-transform: upperca
 .finance-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 16px; }
 .finance-tile { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; }
 .finance-tile .label { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700; margin-bottom: 4px; }
-.finance-tile .value { font-size: 1.5rem; font-weight: 800; }
+.finance-tile .value { font-size: 1.4rem; font-weight: 800; }
 .finance-tile.income .value { color: var(--primary); }
 .finance-tile.expense .value { color: var(--danger); }
 .finance-tile.balance .value { color: var(--accent); }
 .finance-tile.outstanding .value { color: var(--warn); }
 .levy-card { border: 1px solid var(--border); border-radius: 10px; padding: 14px; margin-bottom: 10px; background: var(--card); }
-.levy-card.overdue { border-color: var(--danger); background: var(--danger-soft); }
 .levy-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
 .levy-amount { font-size: 1.3rem; font-weight: 800; color: var(--primary); }
 .bar-chart { display: flex; align-items: flex-end; gap: 6px; height: 180px; padding: 10px 0; border-bottom: 1px solid var(--border); margin-bottom: 8px; }
@@ -452,6 +446,21 @@ table.data th { color: var(--muted); font-size: 0.78rem; text-transform: upperca
 .btn-skip { background: transparent; color: var(--muted); border: 1px solid var(--border); }
 .btn-skip:hover { background: var(--bg); color: var(--text); }
 .snooze-hint { margin-top: 14px; font-size: 0.78rem; color: var(--muted); }
+
+/* Voice message */
+.voice-msg { display: flex; align-items: center; gap: 10px; padding: 6px 0; }
+.voice-msg audio { height: 36px; flex: 1; min-width: 200px; }
+.voice-msg .voice-duration { font-size: 0.78rem; color: var(--muted); font-weight: 600; }
+.voice-recording-ui { display: flex; align-items: center; gap: 10px; padding: 8px 12px;
+  background: var(--danger-soft); border: 1px solid var(--danger);
+  border-radius: 10px; margin-bottom: 8px; }
+.voice-recording-ui .rec-dot { width: 10px; height: 10px; border-radius: 50%;
+  background: var(--danger); animation: pulse 1s infinite; }
+.voice-recording-ui .rec-timer { font-weight: 700; font-family: monospace; color: var(--danger); }
+.voice-btn { background: var(--accent); color: #fff; border: none; padding: 9px 12px;
+  border-radius: 10px; font-size: 1rem; line-height: 1; cursor: pointer; }
+.voice-btn:hover { background: #5a3be6; }
+.voice-btn.recording { background: var(--danger); animation: pulse 1s infinite; }
 </style>
 </head>
 <body>
@@ -466,11 +475,10 @@ table.data th { color: var(--muted); font-size: 0.78rem; text-transform: upperca
       </div>
       <div class="lp-nav-links">
         <a href="#features">Features</a>
-        <a href="#how">How it works</a>
         <a href="#pricing">Pricing</a>
         <button type="button" class="ghost sm" id="lpThemeToggle">🌙</button>
         <button type="button" class="secondary sm" onclick="Router.go('signin')">Sign in</button>
-        <button type="button" class="sm" onclick="Router.go('signup')">Start free</button>
+        <button type="button" class="sm" onclick="Router.go('signup')">Join community</button>
       </div>
     </div>
   </nav>
@@ -478,10 +486,10 @@ table.data th { color: var(--muted); font-size: 0.78rem; text-transform: upperca
   <section class="lp-hero">
     <span class="lp-eyebrow">✨ Multi-tenant neighborhood SaaS</span>
     <h1>The operating system for <span class="grad">modern communities</span></h1>
-    <p>Launch a branded neighborhood app in minutes. Isolated tenants, levies &amp; finance, discussion rooms, polls, SOS alerts, events calendar — all on one platform.</p>
+    <p>Join your neighborhood in minutes. Voice notes, levies &amp; finance, discussion rooms, polls, SOS alerts, events calendar — all on one platform.</p>
     <div class="lp-hero-cta">
-      <button type="button" class="lg" onclick="Router.go('signup')">Create your community →</button>
-      <button type="button" class="lg secondary" onclick="Router.go('join')">Join with invite code</button>
+      <button type="button" class="lg" onclick="Router.go('signup')">Join a community →</button>
+      <button type="button" class="lg secondary" onclick="Router.go('createCommunity')">Start a new community</button>
     </div>
     <div class="lp-stats">
       <div class="lp-stat"><div class="lp-stat-num" id="lpStatTenants">0</div><div class="lp-stat-lbl">Communities</div></div>
@@ -498,27 +506,11 @@ table.data th { color: var(--muted); font-size: 0.78rem; text-transform: upperca
     </div>
     <div class="lp-features">
       <div class="lp-feature"><div class="lp-feature-icon">🏘️</div><h3>Multi-tenant isolation</h3><p>Every community gets its own private data space. No cross-tenant leakage, ever.</p></div>
+      <div class="lp-feature"><div class="lp-feature-icon">🎙️</div><h3>Voice notes in chat</h3><p>Record and send voice messages directly in the discussion room. No typing required.</p></div>
       <div class="lp-feature"><div class="lp-feature-icon">💰</div><h3>Levy &amp; Finance tracking</h3><p>Create monthly, yearly or one-time levies. Log expenses. Publish transparent reports.</p></div>
-      <div class="lp-feature"><div class="lp-feature-icon">💬</div><h3>Discussion Room &amp; DMs</h3><p>Public neighborhood discussion room plus private direct messages between neighbors.</p></div>
       <div class="lp-feature"><div class="lp-feature-icon">📅</div><h3>Events calendar + reminders</h3><p>See all events, levy due dates, alerts, and set personal reminders on any date.</p></div>
-      <div class="lp-feature"><div class="lp-feature-icon">🚨</div><h3>SOS emergency</h3><p>One-tap emergency broadcast with audible alert to all neighbors and leaders.</p></div>
-      <div class="lp-feature"><div class="lp-feature-icon">📊</div><h3>Polls &amp; votes</h3><p>Run community polls with live results. Close when a decision is reached.</p></div>
+      <div class="lp-feature"><div class="lp-feature-icon">🚨</div><h3>SOS emergency</h3><p>One-tap emergency broadcast to all neighbors and leaders. Compact, always accessible.</p></div>
       <div class="lp-feature"><div class="lp-feature-icon">🔔</div><h3>Smart reminders</h3><p>Full-screen payment nudges for members with outstanding dues. Skip or pay now.</p></div>
-      <div class="lp-feature"><div class="lp-feature-icon">📱</div><h3>Mobile-first design</h3><p>Bottom navigation, responsive layouts and touch-friendly controls everywhere.</p></div>
-    </div>
-  </section>
-
-  <section class="lp-section" id="how" style="background: var(--card); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); max-width: none; padding-left: 0; padding-right: 0;">
-    <div style="max-width: 1200px; margin: 0 auto; padding: 0 20px;">
-      <div class="lp-section-title">
-        <h2>Up and running in 3 steps</h2>
-        <p>No engineering team required.</p>
-      </div>
-      <div class="lp-how">
-        <div class="lp-step"><div class="lp-step-num">1</div><h3>Create your community</h3><p>Pick a name, set a theme, and get your own private tenant in seconds.</p></div>
-        <div class="lp-step"><div class="lp-step-num">2</div><h3>Invite neighbors</h3><p>Share your unique invite code. Approve members as they sign up.</p></div>
-        <div class="lp-step"><div class="lp-step-num">3</div><h3>Run your block</h3><p>Chat, collect levies, publish finance reports, and keep everyone connected.</p></div>
-      </div>
     </div>
   </section>
 
@@ -535,8 +527,8 @@ table.data th { color: var(--muted); font-size: 0.78rem; text-transform: upperca
         <ul class="lp-price-features">
           <li>Up to 25 members</li>
           <li>500 messages / month</li>
+          <li>Voice notes in chat</li>
           <li>Levy &amp; expense tracking</li>
-          <li>Discussion room &amp; DMs</li>
           <li>Events calendar</li>
         </ul>
         <button type="button" class="secondary" onclick="Router.go('signup')">Get started</button>
@@ -573,36 +565,6 @@ table.data th { color: var(--muted); font-size: 0.78rem; text-transform: upperca
     </div>
   </section>
 
-  <section class="lp-section">
-    <div class="lp-section-title">
-      <h2>Loved by community leaders</h2>
-      <p>Real feedback from real neighborhoods.</p>
-    </div>
-    <div class="lp-testimonials">
-      <div class="lp-testimonial">
-        <p>"The levy tracker alone saved us 10 hours a month. Members see exactly where every naira goes now."</p>
-        <div class="lp-testimonial-author">
-          <div class="avatar" style="background:#10764e">TA</div>
-          <div><strong>Tunde A.</strong><div class="muted" style="font-size:0.8rem;">Oakridge Estate</div></div>
-        </div>
-      </div>
-      <div class="lp-testimonial">
-        <p>"The SOS feature literally helped us respond to a medical emergency in under 3 minutes. Worth every naira."</p>
-        <div class="lp-testimonial-author">
-          <div class="avatar" style="background:#6d4aff">PR</div>
-          <div><strong>Priya R.</strong><div class="muted" style="font-size:0.8rem;">Maple Grove HOA</div></div>
-        </div>
-      </div>
-      <div class="lp-testimonial">
-        <p>"Smart reminders cleared 80% of outstanding dues in one week. The calendar keeps everyone in sync."</p>
-        <div class="lp-testimonial-author">
-          <div class="avatar" style="background:#c0392b">MK</div>
-          <div><strong>Marcus K.</strong><div class="muted" style="font-size:0.8rem;">Property manager</div></div>
-        </div>
-      </div>
-    </div>
-  </section>
-
   <footer class="lp-footer">
     <div>© 2026 MyTEnterprise, Inc. · Multi-tenant Neighborhood SaaS · Built with care for communities everywhere.</div>
   </footer>
@@ -624,19 +586,16 @@ table.data th { color: var(--muted); font-size: 0.78rem; text-transform: upperca
   </nav>
   <div class="app-container">
     <div class="auth-wrap">
+      <!-- SIGNUP: join existing community -->
       <div id="authSignup">
-        <h2>Create your community</h2>
-        <p class="muted">Start a new neighborhood on MyTEnterprise. You'll be the founding leader.</p>
+        <h2>Join a community</h2>
+        <p class="muted">Select the community you belong to and request membership. A leader will approve your request.</p>
         <div class="card">
           <form id="signupForm">
             <div class="field">
-              <label>Community name *</label>
-              <input id="suTenantName" required maxlength="60" placeholder="e.g., Oakridge Estate" />
-            </div>
-            <div class="field">
-              <label>Community slug *</label>
-              <input id="suTenantSlug" required maxlength="30" pattern="[a-z0-9\-]+" placeholder="e.g., oakridge-estate" />
-              <div class="field-hint">Lowercase letters, numbers, and dashes only.</div>
+              <label>Community *</label>
+              <select id="suTenant" required></select>
+              <div class="field-hint">Don't see yours? Ask your community leader for the invite code, or <button type="button" class="author-link" onclick="Router.go('createCommunity')" style="display:inline;">start a new community</button>.</div>
             </div>
             <div class="field">
               <label>Your full name *</label>
@@ -661,20 +620,64 @@ table.data th { color: var(--muted); font-size: 0.78rem; text-transform: upperca
                 <input id="suPhone" placeholder="+234 800 000 0000" />
               </div>
             </div>
-            <div class="field">
-              <label>Plan</label>
-              <select id="suPlan">
-                <option value="free">Free — ₦0/mo (up to 25 members)</option>
-                <option value="pro">Pro — ₦1,000/mo (up to 250 members)</option>
-                <option value="enterprise">Enterprise — ₦5,000/mo (unlimited)</option>
-              </select>
-            </div>
-            <button type="submit" class="lg" style="width:100%">Create community</button>
+            <button type="submit" class="lg" style="width:100%">Request membership</button>
           </form>
         </div>
         <div class="auth-switch">Already have an account? <button type="button" onclick="Router.go('signin')">Sign in</button></div>
       </div>
 
+      <!-- CREATE COMMUNITY: separate flow -->
+      <div id="authCreateCommunity" class="hidden">
+        <h2>Start a new community</h2>
+        <p class="muted">Create your neighborhood on MyTEnterprise. You'll be the founding leader. Your community will be reviewed by our platform team before going live.</p>
+        <div class="card">
+          <form id="createCommunityForm">
+            <div class="field">
+              <label>Community name *</label>
+              <input id="ccTenantName" required maxlength="60" placeholder="e.g., Oakridge Estate" />
+            </div>
+            <div class="field">
+              <label>Community slug *</label>
+              <input id="ccTenantSlug" required maxlength="30" pattern="[a-z0-9\-]+" placeholder="e.g., oakridge-estate" />
+              <div class="field-hint">Lowercase letters, numbers, and dashes only.</div>
+            </div>
+            <div class="field">
+              <label>Your full name *</label>
+              <input id="ccName" required minlength="2" maxlength="60" placeholder="e.g., Amaka Obi" />
+            </div>
+            <div class="field">
+              <label>Your email *</label>
+              <input id="ccEmail" type="email" required placeholder="you@example.com" />
+            </div>
+            <div class="field">
+              <label>Password *</label>
+              <input id="ccPassword" type="password" required minlength="6" />
+            </div>
+            <div class="grid-2">
+              <div class="field">
+                <label>Street / Unit *</label>
+                <input id="ccStreet" required placeholder="e.g., 14 Palm Ave" />
+              </div>
+              <div class="field">
+                <label>Phone</label>
+                <input id="ccPhone" placeholder="+234 800 000 0000" />
+              </div>
+            </div>
+            <div class="field">
+              <label>Plan</label>
+              <select id="ccPlan">
+                <option value="free">Free — ₦0/mo (up to 25 members)</option>
+                <option value="pro">Pro — ₦1,000/mo (up to 250 members)</option>
+                <option value="enterprise">Enterprise — ₦5,000/mo (unlimited)</option>
+              </select>
+            </div>
+            <button type="submit" class="lg" style="width:100%">Submit for review</button>
+          </form>
+        </div>
+        <div class="auth-switch">Want to join instead? <button type="button" onclick="Router.go('signup')">Join an existing community</button></div>
+      </div>
+
+      <!-- SIGNIN -->
       <div id="authSignin" class="hidden">
         <h2>Welcome back</h2>
         <p class="muted">Sign in to access your community.</p>
@@ -691,51 +694,14 @@ table.data th { color: var(--muted); font-size: 0.78rem; text-transform: upperca
             <button type="submit" class="lg" style="width:100%">Sign in</button>
           </form>
           <div class="divider"></div>
-          <div class="muted" style="font-size:0.82rem; margin-bottom:8px;">Demo accounts (auto-seeded):</div>
+          <div class="muted" style="font-size:0.82rem; margin-bottom:8px;">Demo accounts:</div>
           <div class="row-flex">
             <button type="button" class="secondary sm" id="demoSuperAdmin">Super Admin</button>
             <button type="button" class="secondary sm" id="demoLeader">Leader</button>
             <button type="button" class="secondary sm" id="demoMember">Neighbor</button>
           </div>
         </div>
-        <div class="auth-switch">New here? <button type="button" onclick="Router.go('signup')">Create a community</button></div>
-      </div>
-
-      <div id="authJoin" class="hidden">
-        <h2>Join a community</h2>
-        <p class="muted">Enter the invite code shared by your community leader.</p>
-        <div class="card">
-          <form id="joinForm">
-            <div class="field">
-              <label>Invite code *</label>
-              <input id="jCode" required maxlength="20" placeholder="e.g., OAK-4F9A2" style="text-transform:uppercase; font-family:monospace; letter-spacing:0.1em;" />
-            </div>
-            <div class="field">
-              <label>Your full name *</label>
-              <input id="jName" required minlength="2" maxlength="60" />
-            </div>
-            <div class="field">
-              <label>Email *</label>
-              <input id="jEmail" type="email" required />
-            </div>
-            <div class="field">
-              <label>Password *</label>
-              <input id="jPassword" type="password" required minlength="6" />
-            </div>
-            <div class="grid-2">
-              <div class="field">
-                <label>Street / Unit *</label>
-                <input id="jStreet" required />
-              </div>
-              <div class="field">
-                <label>Phone</label>
-                <input id="jPhone" />
-              </div>
-            </div>
-            <button type="submit" class="lg" style="width:100%">Request to join</button>
-          </form>
-        </div>
-        <div class="auth-switch">Have an account? <button type="button" onclick="Router.go('signin')">Sign in</button></div>
+        <div class="auth-switch">New here? <button type="button" onclick="Router.go('signup')">Join a community</button></div>
       </div>
     </div>
   </div>
@@ -758,7 +724,7 @@ table.data th { color: var(--muted); font-size: 0.78rem; text-transform: upperca
       <p class="muted" style="margin-bottom:20px;">You belong to multiple communities. Pick one to enter.</p>
       <div id="pickerList" class="grid-2"></div>
       <div style="margin-top:24px; text-align:center;">
-        <button type="button" class="secondary" onclick="Router.go('signup')">+ Create a new community</button>
+        <button type="button" class="secondary" onclick="Router.go('createCommunity')">+ Start a new community</button>
       </div>
     </div>
   </div>
@@ -783,6 +749,10 @@ table.data th { color: var(--muted); font-size: 0.78rem; text-transform: upperca
     <div id="pendingBanner" class="banner-pending hidden">
       <strong>Membership Pending Approval</strong>
       <p style="margin-top:4px; font-size:0.9rem;">Your request has been sent to the community leaders. You can read public updates below while you wait.</p>
+    </div>
+    <div id="reviewBanner" class="banner-review hidden">
+      <strong>⏳ Community Pending Platform Review</strong>
+      <p style="margin-top:4px; font-size:0.9rem;">Your community is being reviewed by the MyTEnterprise platform team. Members can't join until it's activated. You can still configure settings below.</p>
     </div>
 
     <div id="memberApp" class="hidden">
@@ -834,19 +804,27 @@ table.data th { color: var(--muted); font-size: 0.78rem; text-transform: upperca
         </div>
       </section>
 
-      <!-- DISCUSSION ROOM (renamed from Chat) -->
+      <!-- DISCUSSION ROOM with voice -->
       <section id="tab-chat" class="tab-panel hidden">
         <div class="card">
           <div class="row-flex" style="justify-content: space-between; margin-bottom: 10px;">
             <div>
               <h2 style="margin-bottom:2px;">Neighborhood Discussion Room</h2>
-              <p class="muted">Tap 👍 ❤️ 😂 🙏 to react. Click any name to view profile.</p>
+              <p class="muted">Type a message or 🎙️ tap the mic to send a voice note. Click any name to view profile.</p>
             </div>
             <span id="spamCounter" class="muted"></span>
           </div>
+          <div id="voiceRecordingUI" class="voice-recording-ui hidden">
+            <span class="rec-dot"></span>
+            <span class="rec-timer" id="recTimer">00:00</span>
+            <span class="muted" style="flex:1;">Recording... tap stop to send</span>
+            <button type="button" class="danger sm" id="stopRecBtn">Stop &amp; Send</button>
+            <button type="button" class="secondary sm" id="cancelRecBtn">Cancel</button>
+          </div>
           <div id="chatBox" class="chat-box" aria-live="polite"></div>
           <form id="chatForm" class="row-flex">
-            <input id="chatInput" maxlength="500" placeholder="Share something with the neighborhood..." required style="flex:1; min-width:200px;" />
+            <button type="button" class="voice-btn" id="voiceBtn" title="Record voice note">🎙️</button>
+            <input id="chatInput" maxlength="500" placeholder="Share something with the neighborhood..." style="flex:1; min-width:200px;" />
             <button type="submit">Send</button>
           </form>
         </div>
@@ -887,12 +865,6 @@ table.data th { color: var(--muted); font-size: 0.78rem; text-transform: upperca
           </div>
           <p class="muted" style="margin-bottom:10px; font-size:0.82rem;">💡 Click any date to set a personal reminder for that day.</p>
           <div class="cal-grid" id="calGrid"></div>
-          <div style="margin-top:14px; display:flex; gap:14px; flex-wrap:wrap; font-size:0.82rem; color:var(--muted);">
-            <span><span style="display:inline-block;width:10px;height:10px;background:var(--warn-soft);border:1px solid var(--warn);border-radius:2px;"></span> Event</span>
-            <span><span style="display:inline-block;width:10px;height:10px;background:var(--accent-soft);border:1px solid var(--accent);border-radius:2px;"></span> Levy due</span>
-            <span><span style="display:inline-block;width:10px;height:10px;background:var(--danger-soft);border:1px solid var(--danger);border-radius:2px;"></span> SOS</span>
-            <span><span style="display:inline-block;width:10px;height:10px;background:#fef3c7;border:1px solid #f59e0b;border-radius:2px;"></span> My reminder</span>
-          </div>
         </div>
         <div class="card">
           <h2>My Reminders</h2>
@@ -913,7 +885,6 @@ table.data th { color: var(--muted); font-size: 0.78rem; text-transform: upperca
           </div>
         </div>
 
-        <!-- Active Levies moved UP -->
         <div class="card">
           <h2>Active Levies</h2>
           <div id="leviesList"></div>
@@ -928,7 +899,7 @@ table.data th { color: var(--muted); font-size: 0.78rem; text-transform: upperca
         </div>
 
         <div class="card">
-          <h2>Public Finance Report</h2>
+          <h2>Community Finance Report</h2>
           <p class="muted" style="margin-bottom:10px;">Transparent view of community income and expenses.</p>
           <div class="row-flex" style="margin-bottom:10px;">
             <button type="button" class="secondary sm fin-report-btn active" data-fin="all">All</button>
@@ -938,10 +909,11 @@ table.data th { color: var(--muted); font-size: 0.78rem; text-transform: upperca
           <div id="financeReport"></div>
         </div>
 
-        <!-- Summary tiles moved DOWN to bottom -->
+        <!-- My Financial Summary (replaces Community Financial Summary) -->
         <div class="card">
-          <h2>Community Financial Summary</h2>
-          <div class="finance-summary" id="financeSummary"></div>
+          <h2>My Financial Summary</h2>
+          <p class="muted" style="margin-bottom:10px;">Your personal financial standing in this community.</p>
+          <div class="finance-summary" id="myFinanceSummary"></div>
         </div>
       </section>
 
@@ -1022,6 +994,27 @@ table.data th { color: var(--muted); font-size: 0.78rem; text-transform: upperca
           <div id="pendingRequestsList"></div>
         </div>
         <div class="card">
+          <h2>Register New Member</h2>
+          <p class="muted" style="margin-bottom:10px;">Leaders can directly register and approve new neighbors. They'll skip the approval queue.</p>
+          <form id="leaderRegisterForm">
+            <div class="grid-2">
+              <div class="field"><label>Full name *</label><input id="lrName" required maxlength="60" /></div>
+              <div class="field"><label>Email *</label><input id="lrEmail" type="email" required /></div>
+              <div class="field"><label>Temporary password *</label><input id="lrPassword" required minlength="6" placeholder="Share this with the member" /></div>
+              <div class="field"><label>Role</label>
+                <select id="lrRole">
+                  <option value="member">Member</option>
+                  <option value="leader">Leader</option>
+                </select>
+              </div>
+              <div class="field"><label>Street / Unit *</label><input id="lrStreet" required /></div>
+              <div class="field"><label>Phone</label><input id="lrPhone" /></div>
+            </div>
+            <div class="field"><label>Bio</label><input id="lrBio" maxlength="140" /></div>
+            <button type="submit">Register &amp; Approve Member</button>
+          </form>
+        </div>
+        <div class="card">
           <h2>SOS Emergency Log</h2>
           <div id="sosLogList"></div>
         </div>
@@ -1098,6 +1091,7 @@ table.data th { color: var(--muted); font-size: 0.78rem; text-transform: upperca
         <aside class="dash-side">
           <div class="dash-side-title">Platform</div>
           <div class="dash-side-item active" data-sa="overview">📊 Overview</div>
+          <div class="dash-side-item" data-sa="pending">⏳ Pending Review <span id="saPendingBadge" class="pill pill-review" style="margin-left:auto;">0</span></div>
           <div class="dash-side-item" data-sa="tenants">🏘️ Communities</div>
           <div class="dash-side-item" data-sa="users">👥 All Users</div>
           <div class="dash-side-item" data-sa="billing">💳 Billing</div>
@@ -1113,18 +1107,23 @@ table.data th { color: var(--muted); font-size: 0.78rem; text-transform: upperca
               <div class="stat-card"><div class="stat-label">MRR</div><div class="stat-value" id="saStatMrr">₦0</div></div>
               <div class="stat-card"><div class="stat-label">Messages (30d)</div><div class="stat-value" id="saStatMsgs">0</div></div>
               <div class="stat-card"><div class="stat-label">Active (Pro/Ent)</div><div class="stat-value" id="saStatPaid">0</div></div>
-              <div class="stat-card"><div class="stat-label">Pending Approvals</div><div class="stat-value" id="saStatPending">0</div></div>
+              <div class="stat-card"><div class="stat-label">Pending Review</div><div class="stat-value" id="saStatReview">0</div></div>
             </div>
             <div class="card">
               <h2>Plan distribution</h2>
               <div id="saPlanDist"></div>
             </div>
           </div>
+          <div id="saPending" class="sa-panel hidden">
+            <h2 style="margin-bottom:14px;">Communities Pending Review</h2>
+            <p class="muted" style="margin-bottom:14px;">New communities must be activated by the platform before members can use them.</p>
+            <div id="saPendingList"></div>
+          </div>
           <div id="saTenants" class="sa-panel hidden">
             <h2 style="margin-bottom:14px;">All Communities</h2>
             <div class="card">
               <table class="data" id="saTenantsTable">
-                <thead><tr><th>Name</th><th>Slug</th><th>Plan</th><th>Members</th><th>Owner</th><th>Created</th><th></th></tr></thead>
+                <thead><tr><th>Name</th><th>Slug</th><th>Plan</th><th>Status</th><th>Members</th><th>Owner</th><th></th></tr></thead>
                 <tbody></tbody>
               </table>
             </div>
@@ -1160,7 +1159,6 @@ table.data th { color: var(--muted); font-size: 0.78rem; text-transform: upperca
     </div>
   </div>
 
-  <!-- MOBILE BOTTOM NAV -->
   <nav class="bottom-nav" id="bottomNav">
     <div class="bottom-nav-inner" id="bottomNavInner"></div>
   </nav>
@@ -1205,13 +1203,13 @@ table.data th { color: var(--muted); font-size: 0.78rem; text-transform: upperca
   <div class="outstanding-card">
     <div class="outstanding-icon">💰</div>
     <h2>Outstanding Dues Reminder</h2>
-    <p class="msg">You have pending levy payments for your community. Kindly settle them at your earliest convenience to keep our neighborhood running smoothly.</p>
+    <p class="msg">You have pending levy payments for your community. Kindly settle them at your earliest convenience.</p>
     <div class="amount" id="outstandingAmount">₦0</div>
     <div class="outstanding-actions">
       <button type="button" class="btn-skip" id="outstandingSkip">⏭️ Skip (1 hour)</button>
       <button type="button" class="btn-proceed" id="outstandingProceed">💳 Proceed to Payment</button>
     </div>
-    <div class="snooze-hint">Skipping will hide this reminder for the next hour. Leaders will record your payment once received.</div>
+    <div class="snooze-hint">Skipping will hide this reminder for the next hour.</div>
   </div>
 </div>
 
@@ -1219,9 +1217,9 @@ table.data th { color: var(--muted); font-size: 0.78rem; text-transform: upperca
 
 <script>
 /* =========================================================
-   MyTEnterprise — Multi-Tenant Neighborhood SaaS
+   MyTEnterprise — Multi-Tenant Neighborhood SaaS (v4)
    ========================================================= */
-const STORAGE_KEY = "mytenterprise_saas_v3";
+const STORAGE_KEY = "mytenterprise_saas_v4";
 const THEME_KEY = "mytenterprise_theme";
 const REACTIONS = ["👍", "❤️", "😂", "🙏"];
 const CURRENCY = "₦";
@@ -1328,13 +1326,13 @@ function buildDefaultData() {
     messages: {
       [oakId]: [
         { id: "m_1", authorId: "u_chioma", text: "Morning everyone! Does anyone have a spare Phillips screwdriver I can borrow for 10 minutes?",
-          createdAt: new Date(Date.now() - 7200_000).toISOString(), reactions: {} },
+          createdAt: new Date(Date.now() - 7200_000).toISOString(), reactions: {}, type: "text" },
         { id: "m_2", authorId: "u_tunde", text: "I have one at #4 Oakridge Crescent if you're nearby, Chioma.",
-          createdAt: new Date(Date.now() - 7000_000).toISOString(), reactions: { "👍": ["u_chioma"], "🙏": ["u_chioma"] } }
+          createdAt: new Date(Date.now() - 7000_000).toISOString(), reactions: { "👍": ["u_chioma"], "🙏": ["u_chioma"] }, type: "text" }
       ],
       [mapleId]: [
         { id: "m_m1", authorId: "u_jin", text: "Welcome to all the new neighbors who moved in this month!",
-          createdAt: new Date(Date.now() - 86400_000).toISOString(), reactions: { "❤️": ["u_priya"] } }
+          createdAt: new Date(Date.now() - 86400_000).toISOString(), reactions: { "❤️": ["u_priya"] }, type: "text" }
       ]
     },
     spamLog: { [oakId]: [], [mapleId]: [] },
@@ -1344,9 +1342,9 @@ function buildDefaultData() {
         { id: "dm_1", participants: ["u_chioma", "u_tunde"],
           messages: [
             { id: "dmm_1", fromId: "u_chioma", text: "Hi Tunde, is the gate code changing this week?",
-              createdAt: new Date(Date.now() - 3600_000).toISOString(), read: true },
+              createdAt: new Date(Date.now() - 3600_000).toISOString(), read: true, type: "text" },
             { id: "dmm_2", fromId: "u_tunde", text: "Yes, new code will be shared on Monday.",
-              createdAt: new Date(Date.now() - 3500_000).toISOString(), read: true }
+              createdAt: new Date(Date.now() - 3500_000).toISOString(), read: true, type: "text" }
           ] }
       ],
       [mapleId]: []
@@ -1460,6 +1458,15 @@ const State = {
         if (u.avatar === undefined) u.avatar = "";
         if (u.lastOutstandingReminderAt === undefined) u.lastOutstandingReminderAt = 0;
       });
+      // Ensure messages have type field
+      for (const tid of Object.keys(this.data.messages)) {
+        this.data.messages[tid].forEach(m => { if (!m.type) m.type = "text"; });
+      }
+      for (const tid of Object.keys(this.data.dms)) {
+        (this.data.dms[tid] || []).forEach(dm => {
+          (dm.messages || []).forEach(m => { if (!m.type) m.type = "text"; });
+        });
+      }
       for (const tid of Object.keys(this.data.notices)) {
         this.data.notices[tid].forEach(n => { if (n.eventDate === undefined) n.eventDate = ""; });
       }
@@ -1533,14 +1540,11 @@ const Utils = {
     const num = Number(n) || 0;
     return num.toLocaleString(undefined, { maximumFractionDigits: 2 });
   },
-  // Mask phone: show first 4 chars + •••• + last 3 chars
   maskPhone(phone) {
     if (!phone) return "Not shared";
     const p = String(phone).trim();
     if (p.length <= 6) return p;
-    // Keep first 4 and last 3, mask the rest
-    const visible = p.slice(0, 4) + " •••• " + p.slice(-3);
-    return visible;
+    return p.slice(0, 4) + " •••• " + p.slice(-3);
   },
   avatarHtml(user, size = 32, extraClass = "") {
     if (!user) return `<div class="avatar ${extraClass}" style="width:${size}px;height:${size}px;background:#888;">?</div>`;
@@ -1614,6 +1618,71 @@ const Notify = {
   }
 };
 
+/* ---------- VOICE RECORDER ---------- */
+const VoiceRecorder = {
+  mediaRecorder: null,
+  chunks: [],
+  startTime: 0,
+  timerInterval: null,
+  isRecording: false,
+  async start() {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      this.chunks = [];
+      this.mediaRecorder = new MediaRecorder(stream);
+      this.mediaRecorder.ondataavailable = (e) => {
+        if (e.data.size > 0) this.chunks.push(e.data);
+      };
+      this.mediaRecorder.onstop = () => {
+        stream.getTracks().forEach(t => t.stop());
+      };
+      this.mediaRecorder.start();
+      this.isRecording = true;
+      this.startTime = Date.now();
+      document.getElementById("voiceRecordingUI").classList.remove("hidden");
+      document.getElementById("voiceBtn").classList.add("recording");
+      this.timerInterval = setInterval(() => this.updateTimer(), 200);
+    } catch (err) {
+      UI.toast("Microphone access denied or unavailable.", "error");
+    }
+  },
+  updateTimer() {
+    const elapsed = Math.floor((Date.now() - this.startTime) / 1000);
+    const m = String(Math.floor(elapsed / 60)).padStart(2, '0');
+    const s = String(elapsed % 60).padStart(2, '0');
+    const el = document.getElementById("recTimer");
+    if (el) el.textContent = `${m}:${s}`;
+  },
+  async stop(send = true) {
+    if (!this.mediaRecorder || this.mediaRecorder.state === "inactive") {
+      this.cleanup();
+      return null;
+    }
+    return new Promise((resolve) => {
+      this.mediaRecorder.onstop = () => {
+        this.mediaRecorder.stream.getTracks().forEach(t => t.stop());
+        if (!send) { this.cleanup(); resolve(null); return; }
+        const blob = new Blob(this.chunks, { type: "audio/webm" });
+        const reader = new FileReader();
+        reader.onloadend = () => {
+          const duration = Math.floor((Date.now() - this.startTime) / 1000);
+          this.cleanup();
+          resolve({ audioData: reader.result, duration });
+        };
+        reader.readAsDataURL(blob);
+      };
+      this.mediaRecorder.stop();
+    });
+  },
+  cleanup() {
+    this.isRecording = false;
+    clearInterval(this.timerInterval);
+    document.getElementById("voiceRecordingUI").classList.add("hidden");
+    document.getElementById("voiceBtn").classList.remove("recording");
+  }
+};
+
+/* ---------- AUTH ---------- */
 const Auth = {
   async initDemoPasswords() {
     const demos = [
@@ -1635,7 +1704,38 @@ const Auth = {
     }
     if (changed) State.save();
   },
-  async signupTenant(form) {
+  // Sign up to JOIN an existing community
+  async signupToCommunity(form) {
+    const tenant = State.tenantById(form.tenantId);
+    if (!tenant) { UI.toast("Community not found.", "error"); return false; }
+    if (tenant.status !== "active") { UI.toast("This community is not yet active.", "error"); return false; }
+    const email = form.email.trim().toLowerCase();
+    if (State.data.users.some(u => u.tenantId === tenant.id && u.email.toLowerCase() === email)) {
+      UI.toast("You already have an account in this community.", "warn"); return false;
+    }
+    const currentMembers = State.tenantUsers(tenant.id).filter(u => u.status === "approved").length;
+    const limit = PLANS[tenant.plan].members;
+    if (currentMembers >= limit) {
+      UI.toast(`This community has reached its ${PLANS[tenant.plan].name} plan member limit.`, "error");
+      return false;
+    }
+    const userId = Utils.uid("u");
+    State.data.users.push({
+      id: userId, tenantId: tenant.id, name: form.name.trim(), email,
+      passwordHash: await Utils.hashPassword(form.password),
+      street: form.street.trim(), phone: (form.phone || "").trim(),
+      bio: "", avatar: "", role: "member", status: "pending",
+      joinedAt: new Date().toISOString(), lastOutstandingReminderAt: 0
+    });
+    State.currentUserId = userId;
+    State.currentTenantId = tenant.id;
+    State.audit("join_requested", { tenantId: tenant.id });
+    State.save();
+    UI.toast(`Request sent to ${tenant.name} leaders.`, "success");
+    return true;
+  },
+  // Create a NEW community (pending review)
+  async createCommunity(form) {
     const slug = Utils.slugify(form.slug);
     if (!slug) { UI.toast("Invalid community slug.", "error"); return false; }
     if (State.data.tenants.some(t => t.slug === slug)) {
@@ -1652,13 +1752,13 @@ const Auth = {
     const plan = PLANS[form.plan] ? form.plan : "free";
     State.data.tenants.push({
       id: tenantId, slug, name: form.tenantName.trim(),
-      description: "", ownerId, plan, status: "active",
+      description: "", ownerId, plan, status: "pending_review",
       inviteCode, createdAt: now,
       settings: { theme: "light", accent: "#10764e" },
       billing: {
         currentPeriodStart: now,
         currentPeriodEnd: new Date(Date.now() + 86400_000 * 30).toISOString(),
-        history: plan !== "free" ? [{ id: Utils.uid("inv"), date: now.slice(0,10), amount: PLANS[plan].price, plan, status: "paid" }] : []
+        history: []
       },
       usage: { messagesThisMonth: 0 }
     });
@@ -1682,9 +1782,9 @@ const Auth = {
     });
     State.currentUserId = ownerId;
     State.currentTenantId = tenantId;
-    State.audit("tenant_created", { tenantId, slug, plan });
+    State.audit("tenant_created_pending", { tenantId, slug, plan });
     State.save();
-    UI.toast(`Welcome! ${form.tenantName} is live.`, "success");
+    UI.toast(`Community submitted! Awaiting platform review.`, "success");
     return true;
   },
   async login(email, password) {
@@ -1717,34 +1817,6 @@ const Auth = {
     State.currentTenantId = null;
     State.save();
     UI.toast("Signed out.", "success");
-  },
-  async joinCommunity(form) {
-    const code = form.code.trim().toUpperCase();
-    const tenant = State.data.tenants.find(t => t.inviteCode === code && t.status === "active");
-    if (!tenant) { UI.toast("Invalid or expired invite code.", "error"); return false; }
-    const email = form.email.trim().toLowerCase();
-    const existing = State.data.users.find(u => u.tenantId === tenant.id && u.email.toLowerCase() === email);
-    if (existing) { UI.toast("You already have an account in this community. Please sign in.", "warn"); return false; }
-    const currentMembers = State.tenantUsers(tenant.id).filter(u => u.status === "approved").length;
-    const limit = PLANS[tenant.plan].members;
-    if (currentMembers >= limit) {
-      UI.toast(`This community has reached its ${PLANS[tenant.plan].name} plan member limit.`, "error");
-      return false;
-    }
-    const userId = Utils.uid("u");
-    State.data.users.push({
-      id: userId, tenantId: tenant.id, name: form.name.trim(), email,
-      passwordHash: await Utils.hashPassword(form.password),
-      street: form.street.trim(), phone: (form.phone || "").trim(),
-      bio: "", avatar: "", role: "member", status: "pending", joinedAt: new Date().toISOString(),
-      lastOutstandingReminderAt: 0
-    });
-    State.currentUserId = userId;
-    State.currentTenantId = tenant.id;
-    State.audit("join_requested", { tenantId: tenant.id });
-    State.save();
-    UI.toast(`Request sent to ${tenant.name} leaders.`, "success");
-    return true;
   },
   isSuperAdmin() { return State.currentUserId === "__superadmin__"; }
 };
@@ -1799,6 +1871,48 @@ const Finance = {
   },
   totalExpenses(tenantId) {
     return (State.data.expenses[tenantId] || []).reduce((s, e) => s + (Number(e.amount) || 0), 0);
+  },
+  // Per-user: total paid (all time)
+  totalPaidByUser(tenantId, userId) {
+    return (State.data.payments[tenantId] || []).filter(p => p.userId === userId)
+      .reduce((s, p) => s + (Number(p.amount) || 0), 0);
+  },
+  // Per-user: estimated total outstanding for current year
+  estimatedYearOutstanding(tenantId, userId) {
+    const year = new Date().getFullYear();
+    const levies = (State.data.levies[tenantId] || []).filter(l => l.active);
+    let yearDue = 0;
+    let yearPaid = 0;
+    for (const levy of levies) {
+      for (let m = 0; m < 12; m++) {
+        if (!this.appliesIn(levy, year, m)) continue;
+        yearDue += levy.amount;
+        const pk = this.periodKeyFor(levy, year, m);
+        if (this.isPaid(tenantId, levy.id, userId, pk)) yearPaid += levy.amount;
+      }
+    }
+    return Math.max(0, yearDue - yearPaid);
+  },
+  // Per-user: current outstanding (current period only)
+  currentOutstanding(tenantId, userId) {
+    const now = new Date();
+    const levies = (State.data.levies[tenantId] || []).filter(l => l.active);
+    let total = 0;
+    for (const levy of levies) {
+      if (levy.type === "monthly") {
+        const pk = this.periodKeyFor(levy, now.getFullYear(), now.getMonth());
+        if (!this.isPaid(tenantId, levy.id, userId, pk)) total += levy.amount;
+      } else if (levy.type === "yearly" && levy.dueDate) {
+        const d = new Date(levy.dueDate);
+        if (d.getFullYear() === now.getFullYear()) {
+          const pk = this.periodKeyFor(levy, now.getFullYear(), now.getMonth());
+          if (!this.isPaid(tenantId, levy.id, userId, pk)) total += levy.amount;
+        }
+      } else if (levy.type === "one-time" && levy.dueDate) {
+        if (!this.isPaid(tenantId, levy.id, userId, levy.id)) total += levy.amount;
+      }
+    }
+    return total;
   },
   outstandingForUser(tenantId, userId) {
     const now = new Date();
@@ -1859,17 +1973,18 @@ const Render = {
     document.getElementById("appShell").classList.add("hidden");
     document.body.classList.remove("has-bottom-nav");
 
-    if (route === "landing" || route === "features" || route === "how" || route === "pricing") {
+    if (route === "landing" || route === "features" || route === "pricing") {
       document.getElementById("landingView").classList.remove("hidden");
       this.landingStats();
       window.scrollTo(0, 0);
       return;
     }
-    if (route === "signup" || route === "signin" || route === "join") {
+    if (route === "signup" || route === "signin" || route === "createCommunity") {
       document.getElementById("authView").classList.remove("hidden");
       document.getElementById("authSignup").classList.toggle("hidden", route !== "signup");
       document.getElementById("authSignin").classList.toggle("hidden", route !== "signin");
-      document.getElementById("authJoin").classList.toggle("hidden", route !== "join");
+      document.getElementById("authCreateCommunity").classList.toggle("hidden", route !== "createCommunity");
+      if (route === "signup") this.populateCommunityDropdown();
       window.scrollTo(0, 0);
       return;
     }
@@ -1886,18 +2001,29 @@ const Render = {
     this.renderTenantShell();
     this.renderMemberApp();
     this.renderBottomNav();
-    // Check outstanding dues overlay
     this.checkOutstandingOverlay();
   },
 
   landingStats() {
-    const tenants = State.data.tenants.length;
+    const tenants = State.data.tenants.filter(t => t.status === "active").length;
     const members = State.data.users.filter(u => u.status === "approved").length;
     let msgs = 0;
     for (const t of State.data.tenants) msgs += (State.data.messages[t.id] || []).length;
     document.getElementById("lpStatTenants").textContent = tenants;
     document.getElementById("lpStatMembers").textContent = members;
     document.getElementById("lpStatMsgs").textContent = msgs;
+  },
+
+  populateCommunityDropdown() {
+    const sel = document.getElementById("suTenant");
+    const activeTenants = State.data.tenants.filter(t => t.status === "active");
+    if (!activeTenants.length) {
+      sel.innerHTML = `<option value="" disabled>No active communities yet. Try starting one!</option>`;
+      return;
+    }
+    sel.innerHTML = activeTenants.map(t =>
+      `<option value="${t.id}">${Utils.escape(t.name)} /${Utils.escape(t.slug)} · ${PLANS[t.plan].name}</option>`
+    ).join("");
   },
 
   renderTenantShell() {
@@ -1915,16 +2041,19 @@ const Render = {
     const isApproved = user.status === "approved";
     const isLeader = isApproved && user.role === "leader";
     const isOwner = tenant.ownerId === user.id;
+    const isReview = tenant.status === "pending_review";
 
     const right = document.getElementById("appHeaderRight");
     const rolePill = user.role === "leader" ? `<span class="pill pill-leader">Leader</span>` : "";
     const statusPill = user.status === "approved" ? `<span class="pill pill-approved">Approved</span>` : `<span class="pill pill-pending">Pending</span>`;
     const planPill = `<span class="pill pill-plan-${tenant.plan === 'enterprise' ? 'ent' : tenant.plan}">${PLANS[tenant.plan].name}</span>`;
     const tenantChip = `<span class="tenant-chip" title="Current community">🏘️ ${Utils.escape(tenant.name)}</span>`;
-    const sosBtn = isApproved ? `<button type="button" class="sos-btn" id="sosBtn">🚨 SOS</button>` : "";
+    const reviewPill = isReview ? `<span class="pill pill-review">⏳ In Review</span>` : "";
+    const sosBtn = isApproved ? `<button type="button" class="sos-btn" id="sosBtn" title="Emergency SOS">SOS</button>` : "";
 
     right.innerHTML = `
       ${tenantChip}
+      ${reviewPill}
       ${planPill}
       ${Utils.avatarHtml(user, 32)}
       <button type="button" class="author-link" onclick="Render.openProfile('${user.id}')">${Utils.escape(user.name)}</button>
@@ -1951,8 +2080,8 @@ const Render = {
       document.getElementById("bottomNavInner").innerHTML = "";
       return;
     }
-    const out = Finance.outstandingForUser(tenant.id, user.id);
-    const finBadge = out.total > 0 ? `<span class="bn-badge">!</span>` : "";
+    const out = Finance.currentOutstanding(tenant.id, user.id);
+    const finBadge = out > 0 ? `<span class="bn-badge">!</span>` : "";
     let unread = 0;
     for (const dm of (State.data.dms[tenant.id] || [])) {
       if (!dm.participants.includes(user.id)) continue;
@@ -1987,17 +2116,19 @@ const Render = {
     const isApproved = user.status === "approved";
     const isLeader = isApproved && user.role === "leader";
     const isOwner = tenant.ownerId === user.id;
+    const isReview = tenant.status === "pending_review";
 
     document.getElementById("pendingBanner").classList.toggle("hidden", isApproved);
+    document.getElementById("reviewBanner").classList.toggle("hidden", !isReview);
     document.getElementById("memberApp").classList.remove("hidden");
     document.getElementById("superAdminApp").classList.add("hidden");
 
     document.getElementById("leaderTabBtn").classList.toggle("hidden", !isLeader);
     document.getElementById("settingsTabBtn").classList.toggle("hidden", !(isLeader || isOwner));
     document.getElementById("billingTabBtn").classList.toggle("hidden", !isOwner);
-    document.getElementById("leaderPostNoticeCard").classList.toggle("hidden", !isLeader);
-    document.getElementById("leaderCreatePollCard").classList.toggle("hidden", !isLeader);
-    document.getElementById("leaderFinanceCard").classList.toggle("hidden", !isLeader);
+    document.getElementById("leaderPostNoticeCard").classList.toggle("hidden", !isLeader || isReview);
+    document.getElementById("leaderCreatePollCard").classList.toggle("hidden", !isLeader || isReview);
+    document.getElementById("leaderFinanceCard").classList.toggle("hidden", !isLeader || isReview);
     document.getElementById("mainTabs").classList.toggle("hidden", !isApproved);
 
     if (!isApproved) State.activeTab = "info";
@@ -2046,12 +2177,11 @@ const Render = {
     else badge.classList.add("hidden");
     const pending = State.tenantUsers(tenant.id).filter(u => u.status === "pending").length;
     document.getElementById("pendingCountBadge").textContent = pending;
-    const out = Finance.outstandingForUser(tenant.id, user.id);
+    const out = Finance.currentOutstanding(tenant.id, user.id);
     const fb = document.getElementById("financeBadge");
-    if (out.total > 0) fb.classList.remove("hidden"); else fb.classList.add("hidden");
+    if (out > 0) fb.classList.remove("hidden"); else fb.classList.add("hidden");
   },
 
-  /* ---------- NOTICES ---------- */
   notices() {
     const user = State.currentUser();
     const tenant = State.currentTenant();
@@ -2111,7 +2241,7 @@ const Render = {
     UI.toast("Update deleted.", "success");
   },
 
-  /* ---------- DISCUSSION ROOM (formerly Chat) ---------- */
+  /* ---------- CHAT with voice ---------- */
   chat() {
     const user = State.currentUser();
     const t = State.currentTenant();
@@ -2122,40 +2252,55 @@ const Render = {
       chatBox.innerHTML = `<div class="empty-state"><span class="emoji">💬</span>No messages yet. Start the discussion!</div>`;
       return;
     }
-    chatBox.innerHTML = items.map(m => {
-      const author = State.userById(m.authorId);
-      const canDelete = user && (user.role === "leader" || user.id === m.authorId);
-      const name = author ? Utils.escape(author.name) : "Unknown";
-      const reactions = m.reactions || {};
-      const reactionHtml = REACTIONS.map(emoji => {
-        const voters = reactions[emoji] || [];
-        const count = voters.length;
-        const mine = user && voters.includes(user.id);
-        if (count === 0 && !mine) return "";
-        return `<button type="button" class="reaction-btn ${mine ? "mine" : ""}" onclick="Render.toggleReaction('${m.id}','${emoji}')">${emoji} <span class="count">${count}</span></button>`;
-      }).join("");
-      const pickerHtml = user ? REACTIONS.map(emoji =>
-        `<button type="button" title="${emoji}" onclick="Render.toggleReaction('${m.id}','${emoji}')">${emoji}</button>`
-      ).join("") : "";
-      return `
-        <div class="msg-item">
-          <div class="msg-header">
-            <div class="row-flex">
-              ${Utils.avatarHtml(author, 26)}
-              <button type="button" class="author-link" onclick="Render.openProfile('${m.authorId}')">${name}</button>
-              ${author?.role === "leader" ? `<span class="pill pill-leader">Leader</span>` : ""}
-            </div>
-            <div class="row-flex">
-              <span class="muted">${Utils.relativeTime(m.createdAt)}</span>
-              ${canDelete ? `<button type="button" class="danger sm" onclick="Render.removeMessage('${m.id}')">Remove</button>` : ""}
-            </div>
-          </div>
-          <p>${Utils.escape(m.text)}</p>
-          ${Object.keys(reactions).some(k => reactions[k].length) ? `<div class="reactions">${reactionHtml}</div>` : ""}
-          <div class="reaction-picker">${pickerHtml}</div>
-        </div>`;
-    }).join("");
+    chatBox.innerHTML = items.map(m => this.renderMessage(m, user, t.id)).join("");
     chatBox.scrollTop = chatBox.scrollHeight;
+  },
+  renderMessage(m, user, tenantId) {
+    const author = State.userById(m.authorId);
+    const canDelete = user && (user.role === "leader" || user.id === m.authorId);
+    const name = author ? Utils.escape(author.name) : "Unknown";
+    const reactions = m.reactions || {};
+    const reactionHtml = REACTIONS.map(emoji => {
+      const voters = reactions[emoji] || [];
+      const count = voters.length;
+      const mine = user && voters.includes(user.id);
+      if (count === 0 && !mine) return "";
+      return `<button type="button" class="reaction-btn ${mine ? "mine" : ""}" onclick="Render.toggleReaction('${m.id}','${emoji}')">${emoji} <span class="count">${count}</span></button>`;
+    }).join("");
+    const pickerHtml = user ? REACTIONS.map(emoji =>
+      `<button type="button" title="${emoji}" onclick="Render.toggleReaction('${m.id}','${emoji}')">${emoji}</button>`
+    ).join("") : "";
+
+    let contentHtml = "";
+    if (m.type === "voice" && m.audioData) {
+      const dur = m.duration ? `${Math.floor(m.duration / 60)}:${String(m.duration % 60).padStart(2,'0')}` : "";
+      contentHtml = `
+        <div class="voice-msg">
+          <span class="pill pill-voice">🎙️ Voice</span>
+          <audio controls preload="none" src="${m.audioData}"></audio>
+          ${dur ? `<span class="voice-duration">${dur}</span>` : ""}
+        </div>`;
+    } else {
+      contentHtml = `<p>${Utils.escape(m.text || "")}</p>`;
+    }
+
+    return `
+      <div class="msg-item">
+        <div class="msg-header">
+          <div class="row-flex">
+            ${Utils.avatarHtml(author, 26)}
+            <button type="button" class="author-link" onclick="Render.openProfile('${m.authorId}')">${name}</button>
+            ${author?.role === "leader" ? `<span class="pill pill-leader">Leader</span>` : ""}
+          </div>
+          <div class="row-flex">
+            <span class="muted">${Utils.relativeTime(m.createdAt)}</span>
+            ${canDelete ? `<button type="button" class="danger sm" onclick="Render.removeMessage('${m.id}')">Remove</button>` : ""}
+          </div>
+        </div>
+        ${contentHtml}
+        ${Object.keys(reactions).some(k => reactions[k].length) ? `<div class="reactions">${reactionHtml}</div>` : ""}
+        <div class="reaction-picker">${pickerHtml}</div>
+      </div>`;
   },
   toggleReaction(msgId, emoji) {
     const user = State.currentUser();
@@ -2182,7 +2327,8 @@ const Render = {
       const author = State.userById(msg.authorId);
       State.data.spamLog[t.id].unshift({
         id: Utils.uid("sp"), authorName: author ? author.name : "Unknown",
-        text: msg.text, removedAt: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+        text: msg.type === "voice" ? "[Voice message]" : msg.text,
+        removedAt: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
       });
     }
     State.data.messages[t.id] = (State.data.messages[t.id] || []).filter(m => m.id !== id);
@@ -2190,7 +2336,6 @@ const Render = {
     UI.toast("Message removed.", "success");
   },
 
-  /* ---------- DMs ---------- */
   dms() {
     const user = State.currentUser();
     const t = State.currentTenant();
@@ -2221,7 +2366,11 @@ const Render = {
       const partner = State.userById(partnerId);
       const lastMsg = dm.messages.at(-1);
       const unread = dm.messages.filter(m => m.fromId !== user.id && !m.read).length;
-      const preview = lastMsg ? (lastMsg.fromId === user.id ? "You: " : "") + lastMsg.text : "No messages yet";
+      let preview = "No messages yet";
+      if (lastMsg) {
+        const prefix = lastMsg.fromId === user.id ? "You: " : "";
+        preview = prefix + (lastMsg.type === "voice" ? "🎙️ Voice message" : lastMsg.text);
+      }
       return `
         <div class="dm-item ${unread > 0 ? "unread" : ""}" onclick="Render.openDm('${dm.id}')">
           ${Utils.avatarHtml(partner, 36)}
@@ -2269,13 +2418,20 @@ const Render = {
       box.innerHTML = dm.messages.map(m => {
         const isMe = m.fromId === user.id;
         const author = State.userById(m.fromId);
+        let content = "";
+        if (m.type === "voice" && m.audioData) {
+          const dur = m.duration ? `${Math.floor(m.duration / 60)}:${String(m.duration % 60).padStart(2,'0')}` : "";
+          content = `<div class="voice-msg"><span class="pill pill-voice">🎙️</span><audio controls preload="none" src="${m.audioData}"></audio>${dur ? `<span class="voice-duration">${dur}</span>` : ""}</div>`;
+        } else {
+          content = `<p>${Utils.escape(m.text || "")}</p>`;
+        }
         return `
           <div class="msg-item" style="${isMe ? "background: var(--primary-soft); border-color: var(--primary);" : ""}">
             <div class="msg-header">
               <strong style="font-size: 0.82rem;">${isMe ? "You" : Utils.escape(author?.name || "Unknown")}</strong>
               <span class="muted">${Utils.relativeTime(m.createdAt)}</span>
             </div>
-            <p>${Utils.escape(m.text)}</p>
+            ${content}
           </div>`;
       }).join("");
       box.scrollTop = box.scrollHeight;
@@ -2299,7 +2455,6 @@ const Render = {
     UI.closeModal("profileModal");
   },
 
-  /* ---------- CALENDAR ---------- */
   calendar() {
     const t = State.currentTenant();
     const user = State.currentUser();
@@ -2350,7 +2505,6 @@ const Render = {
       }
     });
 
-    // Personal reminders for current user
     const myReminders = (State.data.reminders[t.id] || []).filter(r => r.userId === user?.id);
     myReminders.forEach(r => {
       const d = new Date(r.date);
@@ -2391,8 +2545,6 @@ const Render = {
     }
 
     document.getElementById("calGrid").innerHTML = html;
-
-    // Render my reminders list
     this.renderMyReminders();
   },
 
@@ -2492,13 +2644,11 @@ const Render = {
     UI.toast("Reminder deleted.", "success");
   },
 
-  /* ---------- FINANCE ---------- */
   finance() {
     const user = State.currentUser();
     const t = State.currentTenant();
     if (!user || !t) return;
 
-    // Year selector
     const yearSel = document.getElementById("yearSelector");
     const currentYear = new Date().getFullYear();
     const years = [currentYear - 1, currentYear, currentYear + 1];
@@ -2507,34 +2657,32 @@ const Render = {
     this.renderLeviesList();
     this.renderPersonalYearChart();
     this.renderFinanceReport();
-    this.renderFinanceSummary();
+    this.renderMyFinanceSummary();
   },
 
-  renderFinanceSummary() {
+  renderMyFinanceSummary() {
     const user = State.currentUser();
     const t = State.currentTenant();
     if (!user || !t) return;
-    const income = Finance.totalIncome(t.id);
-    const expenses = Finance.totalExpenses(t.id);
-    const balance = income - expenses;
-    const myOut = Finance.outstandingForUser(t.id, user.id);
+    const totalPaid = Finance.totalPaidByUser(t.id, user.id);
+    const yearOut = Finance.estimatedYearOutstanding(t.id, user.id);
+    const currentOut = Finance.currentOutstanding(t.id, user.id);
 
-    document.getElementById("financeSummary").innerHTML = `
+    document.getElementById("myFinanceSummary").innerHTML = `
       <div class="finance-tile income">
-        <div class="label">Total Income</div>
-        <div class="value">${CURRENCY}${Utils.formatMoney(income)}</div>
-      </div>
-      <div class="finance-tile expense">
-        <div class="label">Total Expenses</div>
-        <div class="value">${CURRENCY}${Utils.formatMoney(expenses)}</div>
-      </div>
-      <div class="finance-tile balance">
-        <div class="label">Balance</div>
-        <div class="value">${CURRENCY}${Utils.formatMoney(balance)}</div>
+        <div class="label">Total Payment</div>
+        <div class="value">${CURRENCY}${Utils.formatMoney(totalPaid)}</div>
+        <div class="muted" style="font-size:0.75rem; margin-top:4px;">All time</div>
       </div>
       <div class="finance-tile outstanding">
-        <div class="label">My Outstanding</div>
-        <div class="value">${CURRENCY}${Utils.formatMoney(myOut.total)}</div>
+        <div class="label">Est. Outstanding (Year)</div>
+        <div class="value">${CURRENCY}${Utils.formatMoney(yearOut)}</div>
+        <div class="muted" style="font-size:0.75rem; margin-top:4px;">${new Date().getFullYear()}</div>
+      </div>
+      <div class="finance-tile expense">
+        <div class="label">Current Outstanding</div>
+        <div class="value">${CURRENCY}${Utils.formatMoney(currentOut)}</div>
+        <div class="muted" style="font-size:0.75rem; margin-top:4px;">Due now</div>
       </div>
     `;
   },
@@ -2706,7 +2854,6 @@ const Render = {
       </table>`;
   },
 
-  /* ---------- LEVY/PAYMENT/EXPENSE FORMS ---------- */
   openCreateLevyForm() {
     const html = `
       <form id="createLevyForm">
@@ -2725,7 +2872,6 @@ const Render = {
         <div class="field" id="clDueDayField">
           <label>Due day of month (1–28) *</label>
           <input id="clDueDay" type="number" min="1" max="28" value="5" required />
-          <div class="field-hint">Members must pay by this day each month.</div>
         </div>
         <div class="field hidden" id="clDueDateField">
           <label>Due date *</label>
@@ -2801,7 +2947,6 @@ const Render = {
         </div>
         <div class="field"><label>Period *</label>
           <select id="rpPeriod" required></select>
-          <div class="field-hint">Auto-filled based on levy type. Adjust if recording arrears.</div>
         </div>
         <div class="row-flex" style="justify-content:flex-end;">
           <button type="button" class="secondary" onclick="UI.closeFormModal()">Cancel</button>
@@ -2877,9 +3022,9 @@ const Render = {
         <div class="field"><label>Date *</label>
           <input id="leDate" type="date" required value="${new Date().toISOString().slice(0,10)}" /></div>
         <div class="field"><label>Note</label>
-          <textarea id="leNote" maxlength="300" placeholder="What was this expense for?"></textarea></div>
+          <textarea id="leNote" maxlength="300"></textarea></div>
         <div class="field"><label>Receipt / Reference</label>
-          <input id="leReceipt" maxlength="120" placeholder="Invoice #, voucher, etc." /></div>
+          <input id="leReceipt" maxlength="120" /></div>
         <div class="row-flex" style="justify-content:flex-end;">
           <button type="button" class="secondary" onclick="UI.closeFormModal()">Cancel</button>
           <button type="submit">Log Expense</button>
@@ -2931,7 +3076,6 @@ const Render = {
     UI.toast(`Reminders sent to ${outstanding.length} member${outstanding.length > 1 ? 's' : ''}.`, "success");
   },
 
-  /* ---------- OUTSTANDING DUES OVERLAY ---------- */
   checkOutstandingOverlay() {
     const user = State.currentUser();
     const t = State.currentTenant();
@@ -2940,23 +3084,21 @@ const Render = {
       overlay.classList.remove("open");
       return;
     }
-    const out = Finance.outstandingForUser(t.id, user.id);
-    if (out.total <= 0) {
+    const out = Finance.currentOutstanding(t.id, user.id);
+    if (out <= 0) {
       overlay.classList.remove("open");
       return;
     }
-    // Check snooze: skip for 1 hour
     const lastAt = user.lastOutstandingReminderAt || 0;
     const oneHourMs = 60 * 60 * 1000;
     if (Date.now() - lastAt < oneHourMs) {
       overlay.classList.remove("open");
       return;
     }
-    document.getElementById("outstandingAmount").textContent = `${CURRENCY}${Utils.formatMoney(out.total)}`;
+    document.getElementById("outstandingAmount").textContent = `${CURRENCY}${Utils.formatMoney(out)}`;
     overlay.classList.add("open");
   },
 
-  /* ---------- NEIGHBORS (with phone masking) ---------- */
   neighbors() {
     const currentUser = State.currentUser();
     const t = State.currentTenant();
@@ -3001,7 +3143,6 @@ const Render = {
     }).join("");
   },
 
-  /* ---------- POLLS ---------- */
   polls() {
     const user = State.currentUser();
     const t = State.currentTenant();
@@ -3065,7 +3206,6 @@ const Render = {
     UI.toast("Poll closed.", "success");
   },
 
-  /* ---------- LOST & FOUND ---------- */
   lostFound() {
     const user = State.currentUser();
     const t = State.currentTenant();
@@ -3110,7 +3250,6 @@ const Render = {
     UI.toast("Marked as resolved.", "success");
   },
 
-  /* ---------- LEADER PANEL ---------- */
   leaderPanel() {
     const t = State.currentTenant();
     const pending = State.tenantUsers(t.id).filter(u => u.status === "pending");
@@ -3184,7 +3323,6 @@ const Render = {
     UI.toast("Request declined.", "warn");
   },
 
-  /* ---------- SOS ---------- */
   async triggerSOS() {
     const user = State.currentUser();
     const t = State.currentTenant();
@@ -3212,7 +3350,6 @@ const Render = {
     this.renderBottomNav();
   },
 
-  /* ---------- TENANT SETTINGS ---------- */
   tenantSettings() {
     const t = State.currentTenant();
     if (!t) return;
@@ -3224,7 +3361,6 @@ const Render = {
     document.getElementById("inviteCodeDisplay").textContent = t.inviteCode;
   },
 
-  /* ---------- BILLING ---------- */
   billing() {
     const t = State.currentTenant();
     if (!t) return;
@@ -3300,8 +3436,7 @@ const Render = {
     const p = PLANS[newPlan];
     const ok = await UI.confirm(
       `Switch to ${p.name}?`,
-      newPlan === "free"
-        ? "Downgrading may remove features."
+      newPlan === "free" ? "Downgrading may remove features."
         : `You'll be charged ${CURRENCY}${Utils.formatMoney(p.price)}/month starting next billing cycle. Continue?`
     );
     if (!ok) return;
@@ -3323,6 +3458,7 @@ const Render = {
     document.getElementById("memberApp").classList.add("hidden");
     document.getElementById("superAdminApp").classList.remove("hidden");
     document.getElementById("pendingBanner").classList.add("hidden");
+    document.getElementById("reviewBanner").classList.add("hidden");
     document.getElementById("appBrandName").textContent = "MyTEnterprise Console";
     document.getElementById("appBrandSub").textContent = "Platform administration";
 
@@ -3353,21 +3489,24 @@ const Render = {
     const users = State.data.users;
     const approvedUsers = users.filter(u => u.status === "approved");
     const pendingUsers = users.filter(u => u.status === "pending");
-    const paidTenants = tenants.filter(t => t.plan !== "free" && t.status === "active");
-    const mrr = tenants.reduce((s, t) => s + (PLANS[t.plan]?.price || 0), 0);
+    const pendingReview = tenants.filter(t => t.status === "pending_review");
+    const activeTenants = tenants.filter(t => t.status === "active");
+    const paidTenants = activeTenants.filter(t => t.plan !== "free");
+    const mrr = activeTenants.reduce((s, t) => s + (PLANS[t.plan]?.price || 0), 0);
     let totalMsgs = 0;
     for (const t of tenants) totalMsgs += (State.data.messages[t.id] || []).length;
 
-    document.getElementById("saStatTenants").textContent = tenants.length;
+    document.getElementById("saStatTenants").textContent = activeTenants.length;
     document.getElementById("saStatUsers").textContent = approvedUsers.length;
     document.getElementById("saStatMrr").textContent = CURRENCY + Utils.formatMoney(mrr);
     document.getElementById("saStatMsgs").textContent = totalMsgs;
     document.getElementById("saStatPaid").textContent = paidTenants.length;
-    document.getElementById("saStatPending").textContent = pendingUsers.length;
+    document.getElementById("saStatReview").textContent = pendingReview.length;
+    document.getElementById("saPendingBadge").textContent = pendingReview.length;
 
     const dist = { free: 0, pro: 0, enterprise: 0 };
-    tenants.forEach(t => dist[t.plan] = (dist[t.plan] || 0) + 1);
-    const total = tenants.length || 1;
+    activeTenants.forEach(t => dist[t.plan] = (dist[t.plan] || 0) + 1);
+    const total = activeTenants.length || 1;
     document.getElementById("saPlanDist").innerHTML = Object.entries(dist).map(([k, v]) => `
       <div style="margin-bottom:10px;">
         <div class="row-flex" style="justify-content: space-between;">
@@ -3377,21 +3516,53 @@ const Render = {
         <div class="usage-bar"><div class="usage-fill" style="width:${(v / total) * 100}%"></div></div>
       </div>`).join("");
 
+    // Pending review list
+    const pendingList = document.getElementById("saPendingList");
+    if (!pendingReview.length) {
+      pendingList.innerHTML = `<div class="empty-state"><span class="emoji">✅</span>No communities pending review.</div>`;
+    } else {
+      pendingList.innerHTML = pendingReview.map(t => {
+        const owner = State.userById(t.ownerId);
+        return `
+          <div class="card">
+            <div class="row-flex" style="justify-content:space-between; margin-bottom:10px;">
+              <div>
+                <strong style="font-size:1.1rem;">${Utils.escape(t.name)}</strong>
+                <div class="muted" style="font-size:0.82rem;">/${Utils.escape(t.slug)} · ${PLANS[t.plan].name} · Created ${new Date(t.createdAt).toLocaleDateString()}</div>
+              </div>
+              <span class="pill pill-review">⏳ Pending Review</span>
+            </div>
+            <div class="kv"><span>Owner</span><span>${owner ? Utils.escape(owner.name) + " (" + Utils.escape(owner.email) + ")" : "—"}</span></div>
+            <div class="kv"><span>Invite code</span><span style="font-family:monospace;">${Utils.escape(t.inviteCode)}</span></div>
+            <div class="row-flex" style="margin-top:12px;">
+              <button type="button" class="sm" onclick="Render.saApproveTenant('${t.id}')">✓ Activate Community</button>
+              <button type="button" class="danger sm" onclick="Render.saRejectTenant('${t.id}')">✕ Reject &amp; Delete</button>
+            </div>
+          </div>`;
+      }).join("");
+    }
+
+    // Tenants table
     const tbody = document.querySelector("#saTenantsTable tbody");
     tbody.innerHTML = tenants.map(t => {
       const owner = State.userById(t.ownerId);
       const members = State.tenantUsers(t.id).filter(u => u.status === "approved").length;
+      const statusPill = t.status === "active" ? `<span class="pill pill-approved">Active</span>`
+        : t.status === "pending_review" ? `<span class="pill pill-review">Pending</span>`
+        : `<span class="pill pill-pending">${t.status}</span>`;
       return `
         <tr>
           <td><strong>${Utils.escape(t.name)}</strong></td>
           <td><code>/${Utils.escape(t.slug)}</code></td>
           <td><span class="pill pill-plan-${t.plan === 'enterprise' ? 'ent' : t.plan}">${PLANS[t.plan].name}</span></td>
+          <td>${statusPill}</td>
           <td>${members}</td>
           <td>${owner ? Utils.escape(owner.name) : "—"}</td>
-          <td>${new Date(t.createdAt).toLocaleDateString()}</td>
           <td>
-            <button type="button" class="secondary sm" onclick="Render.saEnterTenant('${t.id}')">Enter</button>
-            <button type="button" class="danger sm" onclick="Render.saSuspendTenant('${t.id}')">${t.status === 'active' ? 'Suspend' : 'Activate'}</button>
+            ${t.status === "pending_review" ? `<button type="button" class="sm" onclick="Render.saApproveTenant('${t.id}')">Activate</button>` : ""}
+            ${t.status === "active" ? `<button type="button" class="secondary sm" onclick="Render.saEnterTenant('${t.id}')">Enter</button>
+            <button type="button" class="danger sm" onclick="Render.saSuspendTenant('${t.id}')">Suspend</button>` : ""}
+            ${t.status === "suspended" ? `<button type="button" class="sm" onclick="Render.saActivateTenant('${t.id}')">Activate</button>` : ""}
           </td>
         </tr>`;
     }).join("") || `<tr><td colspan="7" class="empty-state">No communities yet.</td></tr>`;
@@ -3411,7 +3582,7 @@ const Render = {
     }).join("") || `<tr><td colspan="6" class="empty-state">No users yet.</td></tr>`;
 
     const revenueByPlan = { free: 0, pro: 0, enterprise: 0 };
-    tenants.forEach(t => revenueByPlan[t.plan] = (revenueByPlan[t.plan] || 0) + (PLANS[t.plan]?.price || 0));
+    activeTenants.forEach(t => revenueByPlan[t.plan] = (revenueByPlan[t.plan] || 0) + (PLANS[t.plan]?.price || 0));
     document.getElementById("saRevenueByPlan").innerHTML = Object.entries(revenueByPlan).map(([k, v]) => `
       <div class="kv"><span>${PLANS[k].name}</span><span>${CURRENCY}${Utils.formatMoney(v)}/mo</span></div>
     `).join("") + `<div class="kv" style="border-top:2px solid var(--border); margin-top:8px; padding-top:10px;"><span><strong>Total MRR</strong></span><span><strong>${CURRENCY}${Utils.formatMoney(mrr)}</strong></span></div>`;
@@ -3447,6 +3618,55 @@ const Render = {
         </div>`).join("");
     }
   },
+  async saApproveTenant(tenantId) {
+    const t = State.tenantById(tenantId);
+    if (!t) return;
+    const ok = await UI.confirm(`Activate "${t.name}"?`, "This community will go live and members can start using it.");
+    if (!ok) return;
+    t.status = "active";
+    if (t.plan !== "free") {
+      t.billing.history.push({
+        id: Utils.uid("inv"), date: new Date().toISOString().slice(0,10),
+        amount: PLANS[t.plan].price, plan: t.plan, status: "paid"
+      });
+    }
+    State.audit("tenant_activated", { tenantId });
+    State.save();
+    this.renderSuperAdmin();
+    UI.toast(`${t.name} is now live!`, "success");
+  },
+  async saRejectTenant(tenantId) {
+    const t = State.tenantById(tenantId);
+    if (!t) return;
+    const ok = await UI.confirm(`Reject and delete "${t.name}"?`, "This permanently deletes the community and all its members. Cannot be undone.");
+    if (!ok) return;
+    State.data.tenants = State.data.tenants.filter(x => x.id !== tenantId);
+    State.data.users = State.data.users.filter(u => u.tenantId !== tenantId);
+    delete State.data.notices[tenantId];
+    delete State.data.messages[tenantId];
+    delete State.data.spamLog[tenantId];
+    delete State.data.sosLog[tenantId];
+    delete State.data.dms[tenantId];
+    delete State.data.polls[tenantId];
+    delete State.data.lostFound[tenantId];
+    delete State.data.levies[tenantId];
+    delete State.data.payments[tenantId];
+    delete State.data.expenses[tenantId];
+    delete State.data.reminders[tenantId];
+    State.audit("tenant_rejected", { tenantId });
+    State.save();
+    this.renderSuperAdmin();
+    UI.toast("Community rejected and deleted.", "warn");
+  },
+  async saActivateTenant(tenantId) {
+    const t = State.tenantById(tenantId);
+    if (!t) return;
+    t.status = "active";
+    State.audit("tenant_activated", { tenantId });
+    State.save();
+    this.renderSuperAdmin();
+    UI.toast(`${t.name} activated.`, "success");
+  },
   saEnterTenant(tenantId) {
     const t = State.tenantById(tenantId);
     if (!t) return;
@@ -3459,14 +3679,13 @@ const Render = {
   async saSuspendTenant(tenantId) {
     const t = State.tenantById(tenantId);
     if (!t) return;
-    const action = t.status === "active" ? "suspend" : "activate";
-    const ok = await UI.confirm(`${action} ${t.name}?`, "This will affect all members of this community.");
+    const ok = await UI.confirm(`Suspend ${t.name}?`, "This will affect all members of this community.");
     if (!ok) return;
-    t.status = t.status === "active" ? "suspended" : "active";
-    State.audit(`tenant_${action}d`, { tenantId });
+    t.status = "suspended";
+    State.audit("tenant_suspended", { tenantId });
     State.save();
     this.renderSuperAdmin();
-    UI.toast(`${t.name} ${action}d.`, "success");
+    UI.toast(`${t.name} suspended.`, "success");
   },
   async saDeleteUser(userId) {
     const u = State.userById(userId);
@@ -3480,7 +3699,6 @@ const Render = {
     UI.toast("User deleted.", "success");
   },
 
-  /* ---------- PROFILE MODAL (with phone masking) ---------- */
   openProfile(userId, editMode = false) {
     const currentUser = State.currentUser();
     const t = State.currentTenant();
@@ -3493,7 +3711,6 @@ const Render = {
     const isLeader = currentUser.role === "leader";
     const title = document.getElementById("modalTitle");
     const body = document.getElementById("profileModalBody");
-    // Phone display logic: leaders and self see full, others see masked
     const phoneDisplay = (isLeader || isSelf)
       ? Utils.escape(target.phone || "Not shared")
       : Utils.escape(Utils.maskPhone(target.phone));
@@ -3629,23 +3846,34 @@ document.addEventListener("DOMContentLoaded", async () => {
   });
   updateThemeBtns();
 
-  // Signup
+  // SIGNUP (join community)
   document.getElementById("signupForm").onsubmit = async (e) => {
     e.preventDefault();
-    const ok = await Auth.signupTenant({
-      tenantName: suTenantName.value, slug: suTenantSlug.value,
+    const ok = await Auth.signupToCommunity({
+      tenantId: suTenant.value,
       name: suName.value, email: suEmail.value, password: suPassword.value,
-      street: suStreet.value, phone: suPhone.value, plan: suPlan.value
+      street: suStreet.value, phone: suPhone.value
     });
     if (ok) { e.target.reset(); Router.go("app"); Render.all(); }
   };
-  document.getElementById("suTenantName").addEventListener("input", (e) => {
-    const slugEl = document.getElementById("suTenantSlug");
+
+  // CREATE COMMUNITY
+  document.getElementById("createCommunityForm").onsubmit = async (e) => {
+    e.preventDefault();
+    const ok = await Auth.createCommunity({
+      tenantName: ccTenantName.value, slug: ccTenantSlug.value,
+      name: ccName.value, email: ccEmail.value, password: ccPassword.value,
+      street: ccStreet.value, phone: ccPhone.value, plan: ccPlan.value
+    });
+    if (ok) { e.target.reset(); Router.go("app"); Render.all(); }
+  };
+  document.getElementById("ccTenantName").addEventListener("input", (e) => {
+    const slugEl = document.getElementById("ccTenantSlug");
     if (!slugEl.dataset.touched) slugEl.value = Utils.slugify(e.target.value);
   });
-  document.getElementById("suTenantSlug").addEventListener("input", (e) => { e.target.dataset.touched = "1"; });
+  document.getElementById("ccTenantSlug").addEventListener("input", (e) => { e.target.dataset.touched = "1"; });
 
-  // Login
+  // LOGIN
   document.getElementById("loginForm").onsubmit = async (e) => {
     e.preventDefault();
     const ok = await Auth.login(liEmail.value, liPassword.value);
@@ -3662,16 +3890,6 @@ document.addEventListener("DOMContentLoaded", async () => {
   document.getElementById("demoMember").onclick = async () => {
     const ok = await Auth.login("chioma@ourblock.local", "neighbor123");
     if (ok) { postLoginRedirect(); Render.all(); }
-  };
-
-  // Join
-  document.getElementById("joinForm").onsubmit = async (e) => {
-    e.preventDefault();
-    const ok = await Auth.joinCommunity({
-      code: jCode.value, name: jName.value, email: jEmail.value,
-      password: jPassword.value, street: jStreet.value, phone: jPhone.value
-    });
-    if (ok) { e.target.reset(); Router.go("app"); Render.all(); }
   };
 
   // Password meter
@@ -3712,7 +3930,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     UI.toast("Update published.", "success");
   };
 
-  // Discussion Room
+  // Discussion Room (text)
   document.getElementById("chatForm").onsubmit = (e) => {
     e.preventDefault();
     const user = State.currentUser();
@@ -3726,10 +3944,46 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
     State.data.messages[t.id].push({
       id: Utils.uid("m"), authorId: user.id, text,
-      createdAt: new Date().toISOString(), reactions: {}
+      createdAt: new Date().toISOString(), reactions: {}, type: "text"
     });
     t.usage.messagesThisMonth = (t.usage.messagesThisMonth || 0) + 1;
     State.save(); chatInput.value = ""; Render.chat(); Render.updateBadges();
+  };
+
+  // VOICE NOTE
+  document.getElementById("voiceBtn").onclick = async () => {
+    const user = State.currentUser();
+    const t = State.currentTenant();
+    if (!user || user.status !== "approved") return;
+    if (!VoiceRecorder.isRecording) {
+      await VoiceRecorder.start();
+    }
+  };
+  document.getElementById("stopRecBtn").onclick = async () => {
+    const user = State.currentUser();
+    const t = State.currentTenant();
+    if (!user || !t) return;
+    const result = await VoiceRecorder.stop(true);
+    if (result && result.audioData) {
+      const plan = PLANS[t.plan];
+      if (plan.msgs !== Infinity && (t.usage.messagesThisMonth || 0) >= plan.msgs) {
+        UI.toast(`Message limit reached on ${plan.name} plan.`, "error"); return;
+      }
+      State.data.messages[t.id].push({
+        id: Utils.uid("m"), authorId: user.id,
+        audioData: result.audioData, duration: result.duration,
+        createdAt: new Date().toISOString(), reactions: {}, type: "voice"
+      });
+      t.usage.messagesThisMonth = (t.usage.messagesThisMonth || 0) + 1;
+      State.save();
+      Render.chat();
+      Render.updateBadges();
+      UI.toast("Voice note sent.", "success");
+    }
+  };
+  document.getElementById("cancelRecBtn").onclick = async () => {
+    await VoiceRecorder.stop(false);
+    UI.toast("Recording cancelled.", "warn");
   };
 
   // Neighbor search + filters
@@ -3787,6 +4041,44 @@ document.addEventListener("DOMContentLoaded", async () => {
     UI.toast("Poll published.", "success");
   };
 
+  // LEADER REGISTER MEMBER
+  document.getElementById("leaderRegisterForm").onsubmit = async (e) => {
+    e.preventDefault();
+    const leader = State.currentUser();
+    const t = State.currentTenant();
+    if (!leader || leader.role !== "leader") return;
+    if (t.status !== "active") { UI.toast("Community must be active to register members.", "error"); return; }
+    const email = lrEmail.value.trim().toLowerCase();
+    if (State.data.users.some(u => u.tenantId === t.id && u.email.toLowerCase() === email)) {
+      UI.toast("A user with that email already exists in this community.", "error"); return;
+    }
+    const currentMembers = State.tenantUsers(t.id).filter(u => u.status === "approved").length;
+    const limit = PLANS[t.plan].members;
+    if (currentMembers >= limit) {
+      UI.toast(`Community has reached its ${PLANS[t.plan].name} plan member limit.`, "error"); return;
+    }
+    const newUserId = Utils.uid("u");
+    State.data.users.push({
+      id: newUserId, tenantId: t.id,
+      name: lrName.value.trim(), email,
+      passwordHash: await Utils.hashPassword(lrPassword.value),
+      street: lrStreet.value.trim(),
+      phone: (lrPhone.value || "").trim(),
+      bio: (lrBio.value || "").trim(),
+      avatar: "",
+      role: lrRole.value,
+      status: "approved",
+      joinedAt: new Date().toISOString(),
+      lastOutstandingReminderAt: 0
+    });
+    State.audit("leader_registered_member", { newUserId, email });
+    State.save();
+    e.target.reset();
+    Render.leaderPanel();
+    Render.updateBadges();
+    UI.toast(`Member registered and approved.`, "success");
+  };
+
   // DM
   document.getElementById("dmBackBtn").onclick = () => Render.closeDm();
   document.getElementById("dmForm").onsubmit = (e) => {
@@ -3800,7 +4092,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (!text) return;
     dm.messages.push({
       id: Utils.uid("dmm"), fromId: user.id, text,
-      createdAt: new Date().toISOString(), read: false
+      createdAt: new Date().toISOString(), read: false, type: "text"
     });
     State.save(); dmInput.value = ""; Render.dms();
   };
@@ -3962,6 +4254,7 @@ window.Router = Router;
 window.Auth = Auth;
 window.UI = UI;
 window.Finance = Finance;
+window.VoiceRecorder = VoiceRecorder;
 </script>
 </body>
 </html>
